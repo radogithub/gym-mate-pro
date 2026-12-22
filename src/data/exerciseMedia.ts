@@ -4,22 +4,24 @@
  * In-app use only — do not redistribute as a dataset/API, do not use for
  * generative-AI derivation. Zero-budget rule: no paid media.
  */
+import { EXERCISE_MEDIA_DATA } from "./exerciseMediaData";
+
 export interface ExerciseMedia {
   start: string;
   peak?: string;
 }
 
 export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
-  "push-up": { start: "/media/pushup-start.webp", peak: "/media/pushup-peak.webp" },
-  "barbell-bench-press": { start: "/media/bench-start.webp", peak: "/media/bench-peak.webp" },
-  "lat-pulldown": { start: "/media/pulldown-start.webp", peak: "/media/pulldown-peak.webp" },
-  "seated-cable-row": { start: "/media/row-start.webp", peak: "/media/row-peak.webp" },
-  "overhead-press": { start: "/media/ohp-start.webp", peak: "/media/ohp-peak.webp" },
-  "bicep-curl": { start: "/media/curl-start.webp", peak: "/media/curl-peak.webp" },
-  "tricep-pushdown": { start: "/media/pushdown-start.webp", peak: "/media/pushdown-peak.webp" },
-  "barbell-squat": { start: "/media/squat-start.webp", peak: "/media/squat-peak.webp" },
-  "romanian-deadlift": { start: "/media/rdl-start.webp", peak: "/media/rdl-peak.webp" },
-  plank: { start: "/media/plank-main.webp" },
+  "push-up": { start: EXERCISE_MEDIA_DATA["pushup-start"], peak: EXERCISE_MEDIA_DATA["pushup-peak"] },
+  "barbell-bench-press": { start: EXERCISE_MEDIA_DATA["bench-start"], peak: EXERCISE_MEDIA_DATA["bench-peak"] },
+  "lat-pulldown": { start: EXERCISE_MEDIA_DATA["pulldown-start"], peak: EXERCISE_MEDIA_DATA["pulldown-peak"] },
+  "seated-cable-row": { start: EXERCISE_MEDIA_DATA["row-start"], peak: EXERCISE_MEDIA_DATA["row-peak"] },
+  "overhead-press": { start: EXERCISE_MEDIA_DATA["ohp-start"], peak: EXERCISE_MEDIA_DATA["ohp-peak"] },
+  "bicep-curl": { start: EXERCISE_MEDIA_DATA["curl-start"], peak: EXERCISE_MEDIA_DATA["curl-peak"] },
+  "tricep-pushdown": { start: EXERCISE_MEDIA_DATA["pushdown-start"], peak: EXERCISE_MEDIA_DATA["pushdown-peak"] },
+  "barbell-squat": { start: EXERCISE_MEDIA_DATA["squat-start"], peak: EXERCISE_MEDIA_DATA["squat-peak"] },
+  "romanian-deadlift": { start: EXERCISE_MEDIA_DATA["rdl-start"], peak: EXERCISE_MEDIA_DATA["rdl-peak"] },
+  plank: { start: EXERCISE_MEDIA_DATA["plank-main"] },
 };
 
 export function getExerciseMedia(exerciseId: string): ExerciseMedia | null {
