@@ -19,6 +19,9 @@ import {
   Clock,
   Dumbbell,
   Flame,
+  Minus,
+  Plus,
+  X,
   Pause,
   Play,
   RefreshCw,
@@ -30,6 +33,90 @@ interface WorkoutModuleProps {
   profile: UserProfile;
   history: WorkoutSession[];
   onSaveWorkout: (session: WorkoutSession) => void;
+}
+
+
+/**
+ * Number field with - / + steppers. Typing is allowed; clearing the field
+ * while typing never leaves a blank/zero behind — on blur it restores the
+ * last real value, so a set row is never blank.
+ */
+function StepperInput({
+  label,
+  value,
+  step,
+  min,
+  suffix,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  step: number;
+  min: number;
+  suffix?: string;
+  disabled?: boolean;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const round = (n: number) => Math.round(n * 10) / 10;
+  const commit = () => {
+    if (draft === null) return;
+    const parsed = Number(draft);
+    if (draft.trim() !== "" && Number.isFinite(parsed)) {
+      onChange(Math.max(min, round(parsed)));
+    }
+    setDraft(null);
+  };
+  const btn =
+    "flex min-h-[44px] w-9 shrink-0 items-center justify-center rounded-lg bg-slate-200/80 text-slate-700 transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-700/70 dark:text-slate-100 dark:hover:bg-slate-600";
+  return (
+    <div className="min-w-0 flex-1">
+      <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+        {label}
+      </span>
+      <div className="flex items-stretch gap-1">
+        <button
+          type="button"
+          aria-label={`Decrease ${label}`}
+          disabled={disabled || value <= min}
+          onClick={() => onChange(Math.max(min, round(value - step)))}
+          className={btn}
+        >
+          <Minus className="h-4 w-4" />
+        </button>
+        <div className="relative min-w-0 flex-1">
+          <input
+            type="number"
+            inputMode="decimal"
+            aria-label={label}
+            disabled={disabled}
+            value={draft ?? String(value)}
+            onChange={(e) => setDraft(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            }}
+            className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-1 py-2 text-center text-base font-bold tabular-nums dark:border-slate-600 dark:bg-slate-900"
+          />
+          {suffix && (
+            <span className="pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-slate-400">
+              {suffix}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          aria-label={`Increase ${label}`}
+          disabled={disabled}
+          onClick={() => onChange(round(value + step))}
+          className={btn}
+        >
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModuleProps) {
@@ -46,6 +133,20 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [justLogged, setJustLogged] = useState<{ exIndex: number; setIndex: number; key: number } | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
+  const [showSetHint, setShowSetHint] = useState(false);
+  useEffect(() => {
+    try {
+      setShowSetHint(!window.localStorage.getItem("gym-mate-pro:set-entry-hint-dismissed"));
+    } catch {
+      setShowSetHint(true);
+    }
+  }, []);
+  const dismissSetHint = () => {
+    setShowSetHint(false);
+    try {
+      window.localStorage.setItem("gym-mate-pro:set-entry-hint-dismissed", "1");
+    } catch {}
+  };
   const toast = useToast();
 
   // Offer to resume an in-progress workout after tab switch / reload.
@@ -67,9 +168,37 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     return () => clearInterval(timer);
   }, [activeSession, isRunning]);
 
+  /** Old saved sessions may have 0/blank pending sets — prefill targets. */
+  const withPrefilledTargets = (session: WorkoutSession): WorkoutSession => ({
+    ...session,
+    exercises: session.exercises.map((item) => {
+      const exDef = EXERCISES.find((e) => e.id === item.exerciseId);
+      if (!exDef) return item;
+      const prescription = getPrescription(exDef, profile);
+      const progression = getProgressionSuggestion(exDef, prescription, history);
+      return {
+        ...item,
+        suggestedWeightKg: item.suggestedWeightKg || progression.suggestedWeightKg,
+        logs: item.logs.map((log) =>
+          log.completed
+            ? log
+            : {
+                ...log,
+                weightKg:
+                  log.weightKg > 0 || prescription.bodyweight
+                    ? log.weightKg
+                    : progression.suggestedWeightKg,
+                repsCompleted:
+                  log.repsCompleted > 0 ? log.repsCompleted : progression.suggestedReps,
+              }
+        ),
+      };
+    }),
+  });
+
   const resumeSavedWorkout = () => {
     if (!savedSession) return;
-    setActiveSession(savedSession.session);
+    setActiveSession(withPrefilledTargets(savedSession.session));
     setElapsedSec(savedSession.elapsedSec);
     setSummarySession(null);
     setIsRunning(true);
@@ -100,7 +229,9 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     targetLog.completed = !targetLog.completed;
     if (targetLog.completed && targetLog.repsCompleted === 0) {
       const exDef = EXERCISES.find((e) => e.id === ex.exerciseId);
-      targetLog.repsCompleted = exDef ? getPrescription(exDef, profile).repMin : 8;
+      targetLog.repsCompleted = exDef
+        ? getProgressionSuggestion(exDef, getPrescription(exDef, profile), history).suggestedReps
+        : 8;
     }
     logs[setIndex] = targetLog;
     ex.logs = logs;
@@ -199,7 +330,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
         setNumber: idx + 1,
         targetReps: prescription?.targetReps ?? previousItem.targetReps,
         weightKg: progression?.suggestedWeightKg ?? 0,
-        repsCompleted: 0,
+        repsCompleted: progression?.suggestedReps ?? 8,
         completed: false,
       })),
     };
@@ -431,6 +562,23 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
             {finishError}
           </div>
         )}
+        {showSetHint && (
+          <div className="flex items-start gap-3 rounded-2xl border border-blue-500/30 bg-blue-500/10 p-4 text-sm">
+            <p className="flex-1">
+              <strong>We&apos;ve filled your target for every set.</strong> Just tap{" "}
+              <strong>Done</strong> after each set — change the numbers only if you
+              actually did something different.
+            </p>
+            <button
+              type="button"
+              onClick={dismissSetHint}
+              aria-label="Dismiss tip"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-slate-400 hover:text-slate-200"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
         {undoReplace && (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3 text-sm">
             <span>Exercise replaced. Its previously logged sets were cleared.</span>
@@ -504,8 +652,15 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                 <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <h3 className="text-base font-bold">{ex.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Target: {item.sets} sets × {item.targetReps}{item.targetReps.includes("sec") || item.targetReps.includes("/") || item.targetReps.includes("total") ? "" : " reps"} • Rest {item.restSeconds}s
+                    <p className="text-sm font-semibold text-slate-600 dark:text-slate-300">
+                      Target: {item.sets} sets × {item.targetReps}
+                      {item.targetReps.includes("sec") || item.targetReps.includes("/") || item.targetReps.includes("total") ? "" : " reps"}
+                      {" @ "}
+                      {getPrescription(ex, profile).bodyweight && item.suggestedWeightKg === 0
+                        ? "Bodyweight"
+                        : `${item.logs.find((l) => !l.completed)?.weightKg ?? item.suggestedWeightKg} kg`}
+                      {" • Rest "}
+                      {item.restSeconds}s
                     </p>
                     {(() => {
                       const prescription = getPrescription(ex, profile);
@@ -571,77 +726,138 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                 </div>
 
                 <div className="space-y-2">
-                  {item.logs.map((log, setIndex) => (
-                    <div
-                      key={log.setNumber}
-                      className={`grid grid-cols-12 items-center gap-2 rounded-xl p-2 text-xs ${
-                        log.completed
-                          ? "bg-lime-500/10 text-lime-600 dark:text-lime-400"
-                          : "bg-slate-100/80 dark:bg-slate-800/60"
-                      }`}
-                    >
-                      <span className="col-span-2 font-semibold">Set {log.setNumber}</span>
-                      <div className="col-span-3 flex items-center gap-1">
-                        <input
-                          type="number"
-                          value={log.weightKg}
-                          onChange={(e) => updateSetField(exIndex, setIndex, "weightKg", Number(e.target.value))}
-                          className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
-                        />
-                        <span>kg</span>
-                      </div>
-                      <div className="col-span-3 flex items-center gap-1">
-                        <input
-                          type="number"
-                          value={log.repsCompleted}
-                          onChange={(e) => updateSetField(exIndex, setIndex, "repsCompleted", Number(e.target.value))}
-                          className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
-                        />
-                        <span>{item.targetReps.includes("sec") ? "sec" : "reps"}</span>
-                      </div>
-                      <div className="col-span-2 flex items-center gap-1">
-                        <input
-                          type="number"
-                          min={1}
-                          max={10}
-                          step={0.5}
-                          placeholder="RPE"
-                          aria-label="RPE (optional, 1-10: 10 means no reps left)"
-                          value={log.rpe ?? ""}
-                          onChange={(e) => updateSetField(exIndex, setIndex, "rpe", Number(e.target.value))}
-                          className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
-                        />
-                      </div>
-                      <div className="relative col-span-2 flex justify-end">
-                        {justLogged && justLogged.exIndex === exIndex && justLogged.setIndex === setIndex && (
-                          <>
-                            <span
-                              key={justLogged.key}
-                              aria-hidden="true"
-                              className="gmp-float-up pointer-events-none absolute -top-2 right-0 z-10 whitespace-nowrap rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-extrabold text-slate-950 shadow"
-                            >
-                              +1 set
+                  {item.logs.map((log, setIndex) => {
+                    const prescription = getPrescription(ex, profile);
+                    const timed = prescription.unit === "sec";
+                    const perSide = item.targetReps.includes("/ side");
+                    const bodyweight =
+                      prescription.bodyweight && log.weightKg === 0;
+                    return (
+                      <div
+                        key={log.setNumber}
+                        className={`rounded-2xl border p-3 ${
+                          log.completed
+                            ? "border-lime-500/40 bg-lime-500/10"
+                            : "border-slate-200 bg-slate-100/80 dark:border-slate-700/60 dark:bg-slate-800/60"
+                        }`}
+                      >
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <span className="text-sm font-extrabold">
+                            Set {log.setNumber}
+                            <span className="ml-2 text-xs font-semibold text-slate-500 dark:text-slate-400">
+                              target {prescription.targetReps}
+                              {timed || perSide || item.targetReps.includes("total")
+                                ? ""
+                                : " reps"}
                             </span>
-                            <RingBurst />
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => toggleSetComplete(exIndex, setIndex)}
-                          className={`relative rounded-lg p-1.5 ${
-                            log.completed ? "bg-lime-500 text-slate-950" : "bg-slate-200 dark:bg-slate-700"
-                          }`}
-                          aria-label={log.completed ? "Mark set not done" : "Complete set"}
-                          aria-pressed={log.completed}
-                        >
-                          <CheckCircle2
-                            key={log.completed ? `done-${justLogged?.key ?? 0}` : "todo"}
-                            className={`h-4 w-4 ${log.completed ? "gmp-pop" : ""}`}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide ${
+                              log.completed
+                                ? "bg-lime-400 text-slate-950"
+                                : "bg-slate-300/70 text-slate-600 dark:bg-slate-700 dark:text-slate-300"
+                            }`}
+                          >
+                            {log.completed ? "Logged" : "To do"}
+                          </span>
+                        </div>
+                        <div className="flex items-end gap-2">
+                          {bodyweight ? (
+                            <div className="min-w-0 flex-1">
+                              <span className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                                Weight
+                              </span>
+                              <div className="flex min-h-[44px] items-center justify-center rounded-lg border border-dashed border-slate-300 px-2 text-sm font-bold dark:border-slate-600">
+                                Bodyweight
+                              </div>
+                            </div>
+                          ) : (
+                            <StepperInput
+                              label="Weight (kg)"
+                              value={log.weightKg}
+                              step={2.5}
+                              min={0}
+                              suffix="kg"
+                              onChange={(v) =>
+                                updateSetField(exIndex, setIndex, "weightKg", v)
+                              }
+                            />
+                          )}
+                          <StepperInput
+                            label={
+                              timed
+                                ? "Seconds done"
+                                : perSide
+                                  ? "Reps done / side"
+                                  : "Reps done"
+                            }
+                            value={log.repsCompleted}
+                            step={timed ? 5 : 1}
+                            min={timed ? 5 : 1}
+                            suffix={timed ? "sec" : undefined}
+                            onChange={(v) =>
+                              updateSetField(exIndex, setIndex, "repsCompleted", v)
+                            }
                           />
-                        </button>
+                        </div>
+                        <div className="mt-2 flex items-center gap-2">
+                          <div className="relative flex-1">
+                            {justLogged &&
+                              justLogged.exIndex === exIndex &&
+                              justLogged.setIndex === setIndex && (
+                                <>
+                                  <span
+                                    key={justLogged.key}
+                                    aria-hidden="true"
+                                    className="gmp-float-up pointer-events-none absolute -top-2 right-2 z-10 whitespace-nowrap rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-extrabold text-slate-950 shadow"
+                                  >
+                                    +1 set
+                                  </span>
+                                  <RingBurst />
+                                </>
+                              )}
+                            <button
+                              type="button"
+                              onClick={() => toggleSetComplete(exIndex, setIndex)}
+                              aria-pressed={log.completed}
+                              className={`flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold transition ${
+                                log.completed
+                                  ? "bg-lime-500 text-slate-950"
+                                  : "bg-blue-600 text-slate-950 hover:bg-blue-500"
+                              }`}
+                            >
+                              <CheckCircle2
+                                key={log.completed ? `done-${justLogged?.key ?? 0}` : "todo"}
+                                className={`h-5 w-5 ${log.completed ? "gmp-pop" : ""}`}
+                              />
+                              {log.completed ? "Done — tap to undo" : "Done"}
+                            </button>
+                          </div>
+                          <label className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                            RPE
+                            <input
+                              type="number"
+                              min={1}
+                              max={10}
+                              step={0.5}
+                              placeholder="opt."
+                              aria-label="RPE (optional, 1-10: 10 means no reps left)"
+                              value={log.rpe ?? ""}
+                              onChange={(e) =>
+                                updateSetField(
+                                  exIndex,
+                                  setIndex,
+                                  "rpe",
+                                  Number(e.target.value)
+                                )
+                              }
+                              className="min-h-[44px] w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-sm dark:border-slate-600 dark:bg-slate-900"
+                            />
+                          </label>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );
