@@ -48,6 +48,8 @@ interface ExerciseAnimationPlayerProps {
   name: string;
   motionType: string;
   primaryMusclesLabel?: string;
+  /** Reports contraction intensity (0..1) + phase so the muscle view below stays in sync. */
+  onPhase?: (intensity: number, phaseLabel: string) => void;
 }
 
 /**
@@ -60,6 +62,7 @@ export function ExerciseAnimationPlayer({
   name,
   motionType,
   primaryMusclesLabel,
+  onPhase,
 }: ExerciseAnimationPlayerProps) {
   const media = getExerciseMedia(exerciseId);
   const phases = useMemo(
@@ -130,6 +133,15 @@ export function ExerciseAnimationPlayer({
   else if (phaseIndex === 0) peakOpacity = ease(phaseProgress);
   else if (phaseIndex === phases.length - 1) peakOpacity = 1 - ease(phaseProgress);
   else peakOpacity = 1;
+
+  const reportedRef = useRef("");
+  useEffect(() => {
+    const key = `${Math.round(peakOpacity * 20)}:${phase.label}`;
+    if (onPhase && reportedRef.current !== key) {
+      reportedRef.current = key;
+      onPhase(peakOpacity, phase.label);
+    }
+  }, [onPhase, peakOpacity, phase.label]);
 
   const jumpToPose = (pose: "start" | "peak") => {
     setPlaying(false);

@@ -230,7 +230,7 @@ export default function GymMateProApp() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0B0D0F] text-slate-50">
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#1A2129] text-slate-50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon.svg" alt="" aria-hidden="true" className="gmp-splash-logo h-20 w-20 rounded-[22%]" />
         <p className="text-xl font-extrabold tracking-tight">

@@ -75,7 +75,7 @@ export function ProgressModule({ profile, progress, workouts, onAddProgress }: P
             <svg viewBox="0 0 300 100" className="h-40 w-full overflow-visible">
               <polyline
                 fill="none"
-                stroke="#3B82F6"
+                stroke="#B8F135"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -84,7 +84,7 @@ export function ProgressModule({ profile, progress, workouts, onAddProgress }: P
               {points.map((p, i) => {
                 const x = points.length === 1 ? 150 : (i / (points.length - 1)) * 280 + 10;
                 const y = 90 - ((p.weightKg - minW) / range) * 70;
-                return <circle key={p.id} cx={x} cy={y} r="4" fill="#84CC16" />;
+                return <circle key={p.id} cx={x} cy={y} r="4" fill="#FF5A3C" />;
               })}
             </svg>
           )}

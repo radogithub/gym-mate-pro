@@ -17,6 +17,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
   const [selectedMuscle, setSelectedMuscle] = useState<MuscleGroup | null>(null);
   const [equipmentFilter, setEquipmentFilter] = useState<string>("all");
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
+  const [muscleSync, setMuscleSync] = useState<{ intensity: number; phaseLabel: string }>({ intensity: 0, phaseLabel: "" });
 
   const filtered = useMemo(() => {
     return EXERCISES.filter((ex) => {
@@ -184,23 +185,26 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <ExerciseAnimationPlayer exerciseId={activeExercise.id} motionType={activeExercise.motionType} name={activeExercise.name} primaryMusclesLabel={activeExercise.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")} />
+                <ExerciseAnimationPlayer exerciseId={activeExercise.id} motionType={activeExercise.motionType} name={activeExercise.name} primaryMusclesLabel={activeExercise.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")} onPhase={(intensity, phaseLabel) => setMuscleSync({ intensity, phaseLabel })} />
                 <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                   <MuscleMapSVG
                     primaryMuscles={activeExercise.primaryMuscles}
                     secondaryMuscles={activeExercise.secondaryMuscles}
                     interactive={false}
+                    intensity={muscleSync.intensity}
+                    phaseLabel={muscleSync.phaseLabel}
+                    exerciseName={activeExercise.name}
                   />
                 </div>
               </div>
 
               <div className="space-y-3 text-sm">
                 <div>
-                  <h4 className="font-semibold text-blue-500">Starting Position</h4>
+                  <h4 className="font-semibold text-lime-600 dark:text-lime-400">Starting Position</h4>
                   <p className="text-xs text-slate-600 dark:text-slate-300">{activeExercise.startingPosition}</p>
                 </div>
                 <div>
-                  <h4 className="font-semibold text-blue-500">Step-by-Step Execution</h4>
+                  <h4 className="font-semibold text-lime-600 dark:text-lime-400">Step-by-Step Execution</h4>
                   <ol className="list-inside list-decimal space-y-1 text-xs text-slate-600 dark:text-slate-300">
                     {activeExercise.steps.map((s, i) => (
                       <li key={i}>{s}</li>
