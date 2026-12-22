@@ -5,6 +5,7 @@ import { FOODS } from "@/data/foods";
 import { calculateNutritionTargets } from "@/lib/fitnessEngine";
 import { FoodItem, LoggedFoodEntry, MealSlot, UserProfile } from "@/types";
 import { Droplets, Plus, Search, Trash2, Utensils } from "lucide-react";
+import { CountUp, haptic, oncePerDay, useToast } from "./delight";
 
 interface NutritionModuleProps {
   profile: UserProfile;
@@ -44,6 +45,7 @@ export function NutritionModule({
   const [customPro, setCustomPro] = useState(10);
   const [customCarb, setCustomCarb] = useState(25);
   const [customFat, setCustomFat] = useState(6);
+  const toast = useToast();
 
   const totals = useMemo(() => {
     return todayLogs.reduce(
@@ -101,6 +103,38 @@ export function NutritionModule({
       food,
       servings: 1,
     });
+    haptic(10);
+    const newProtein = totals.protein + food.proteinG;
+    if (totals.protein < targets.proteinG && newProtein >= targets.proteinG) {
+      if (oncePerDay("protein-goal")) {
+        toast({
+          title: "Protein goal reached!",
+          description: `${Math.round(newProtein)}g of ${targets.proteinG}g — your muscles have what they need today.`,
+          icon: "protein",
+        });
+        haptic([16, 40, 16]);
+      }
+    } else if (food.proteinG >= 10) {
+      toast({
+        title: `+${food.proteinG}g protein`,
+        description: `${food.name} logged. ${Math.max(0, Math.round(targets.proteinG - newProtein))}g to your goal.`,
+        icon: "check",
+      });
+    }
+  };
+
+  const handleAddWater = (ml: number) => {
+    const goalMl = targets.waterLiters * 1000;
+    onAddWater(ml);
+    haptic(10);
+    if (waterMl < goalMl && waterMl + ml >= goalMl && oncePerDay("water-goal")) {
+      toast({
+        title: "Hydration goal reached!",
+        description: `${targets.waterLiters}L done today. Recovery will thank you.`,
+        icon: "water",
+      });
+      haptic([16, 40, 16]);
+    }
   };
 
   const handleAddCustom = (e: React.FormEvent) => {
@@ -145,33 +179,65 @@ export function NutritionModule({
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Calories</p>
             <p className="text-lg font-bold">
-              {Math.round(totals.calories)} <span className="text-xs font-normal text-slate-400">/ {targets.targetCalories}</span>
+              <CountUp value={totals.calories} /> <span className="text-xs font-normal text-slate-400">/ {targets.targetCalories}</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Protein</p>
             <p className="text-lg font-bold text-blue-500">
-              {Math.round(totals.protein)}g <span className="text-xs font-normal text-slate-400">/ {targets.proteinG}g</span>
+              <CountUp value={totals.protein} />g <span className="text-xs font-normal text-slate-400">/ {targets.proteinG}g</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Carbs</p>
             <p className="text-lg font-bold text-lime-500">
-              {Math.round(totals.carbs)}g <span className="text-xs font-normal text-slate-400">/ {targets.carbsG}g</span>
+              <CountUp value={totals.carbs} />g <span className="text-xs font-normal text-slate-400">/ {targets.carbsG}g</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Fat</p>
             <p className="text-lg font-bold">
-              {Math.round(totals.fat)}g <span className="text-xs font-normal text-slate-400">/ {targets.fatG}g</span>
+              <CountUp value={totals.fat} />g <span className="text-xs font-normal text-slate-400">/ {targets.fatG}g</span>
             </p>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span>Protein progress</span>
+            <span className="tabular-nums text-slate-400">
+              {Math.min(100, Math.round((totals.protein / targets.proteinG) * 100))}%
+            </span>
+          </div>
+          <div
+            className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
+            role="progressbar"
+            aria-valuenow={Math.min(100, Math.round((totals.protein / targets.proteinG) * 100))}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Protein eaten against today's target"
+          >
+            <div
+              className="gmp-progress-fill h-full rounded-full bg-gradient-to-r from-lime-500 to-lime-300"
+              style={{ width: `${Math.min(100, Math.round((totals.protein / targets.proteinG) * 100))}%` }}
+            />
           </div>
         </div>
 
         {/* Hydration */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-3">
-          <div className="flex items-center gap-2 text-sm">
-            <Droplets className="h-5 w-5 text-blue-500" />
+          <div className="flex items-center gap-3 text-sm">
+            {/* Water glass that fills as you drink */}
+            <span
+              aria-hidden="true"
+              className="relative block h-12 w-8 shrink-0 overflow-hidden rounded-b-xl rounded-t-md border-2 border-blue-500/50"
+            >
+              <span
+                className="gmp-water-fill absolute bottom-0 left-0 right-0 bg-gradient-to-t from-blue-600/70 to-lime-400/60"
+                style={{ height: `${Math.min(100, Math.round((waterMl / (targets.waterLiters * 1000)) * 100))}%` }}
+              />
+              <Droplets className="absolute inset-0 m-auto h-4 w-4 text-blue-500" />
+            </span>
             <span>
               Hydration: <strong>{(waterMl / 1000).toFixed(2)}L</strong> / {targets.waterLiters}L
               <span className="block text-xs font-normal text-slate-400">
@@ -182,14 +248,14 @@ export function NutritionModule({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => onAddWater(250)}
+              onClick={() => handleAddWater(250)}
               className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-blue-500"
             >
               +250 ml
             </button>
             <button
               type="button"
-              onClick={() => onAddWater(500)}
+              onClick={() => handleAddWater(500)}
               className="rounded-lg bg-blue-600/20 px-3 py-1 text-xs font-semibold text-blue-500 hover:bg-blue-600/30"
             >
               +500 ml
@@ -297,10 +363,11 @@ export function NutritionModule({
               </div>
 
               <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
-                {filteredFoods.map((food) => (
+                {filteredFoods.map((food, foodIndex) => (
                   <div
                     key={food.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                    className="gmp-stagger flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                    style={{ animationDelay: `${Math.min(foodIndex, 12) * 35}ms` }}
                   >
                     <div>
                       <p className="text-sm font-semibold">{food.name}</p>
