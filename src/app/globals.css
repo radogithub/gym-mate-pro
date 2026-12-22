@@ -6,8 +6,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Obsidian Volt design system (Phase 1 palette, Phase 2 polish)
- * Flat matte charcoal surfaces with hairline borders — no gradient cards.
+ * Obsidian Volt design system, brightened (Phase 3: energetic graphite, not near-black)
+ * Layered slate-graphite surfaces with hairline borders — no gradient cards.
  * Volt lime is for actions, progress and the logo only; coral is reserved
  * for working-muscle highlights. Palette scales are remapped so existing
  * utility classes across modules adopt the identity without a rewrite.
@@ -18,17 +18,17 @@
   --color-brand-obsidian: #0b0d0f;
 
   /* Slate -> obsidian neutrals */
-  --color-slate-50: #f4f6f3;
-  --color-slate-100: #e6eae6;
-  --color-slate-200: #d3d9d3;
-  --color-slate-300: #b4bcb4;
-  --color-slate-400: #a7b0a8;
-  --color-slate-500: #8a948c;
-  --color-slate-600: #5f6861;
-  --color-slate-700: #333a36;
-  --color-slate-800: #1e2228;
-  --color-slate-900: #15181c;
-  --color-slate-950: #0b0d0f;
+  --color-slate-50: #f7faf8;
+  --color-slate-100: #edf1f3;
+  --color-slate-200: #dce3e8;
+  --color-slate-300: #c7d0d8;
+  --color-slate-400: #a9b6c0;
+  --color-slate-500: #7c8a96;
+  --color-slate-600: #55636f;
+  --color-slate-700: #465464;
+  --color-slate-800: #323e4c;
+  --color-slate-900: #242e39;
+  --color-slate-950: #1a2129;
 
   /* Blue (old primary) -> volt */
   --color-blue-300: #dcfa9e;
@@ -52,24 +52,24 @@
 }
 
 :root {
-  --bg-primary: #f4f6f3;
+  --bg-primary: #f2f6ee;
   --bg-card: #ffffff;
-  --bg-elevated: #e6eae6;
-  --text-primary: #0b0d0f;
-  --text-secondary: #5f6861;
-  --border-color: #d3d9d3;
+  --bg-elevated: #eaf0e2;
+  --text-primary: #17202a;
+  --text-secondary: #4c5a54;
+  --border-color: #d8e0d2;
   --accent-volt: #7fb31e;
   --accent-coral: #ff5a3c;
   color-scheme: light;
 }
 
 .dark {
-  --bg-primary: #0b0d0f;
-  --bg-card: #15181c;
-  --bg-elevated: #1e2228;
-  --text-primary: #f4f6f3;
-  --text-secondary: #a7b0a8;
-  --border-color: #262b31;
+  --bg-primary: #1a2129;
+  --bg-card: #242e39;
+  --bg-elevated: #2f3a47;
+  --text-primary: #f7faf5;
+  --text-secondary: #c7d0d8;
+  --border-color: #3d4a59;
   --accent-volt: #b8f135;
   --accent-coral: #ff5a3c;
   color-scheme: dark;
@@ -77,6 +77,10 @@
 
 body {
   background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgba(184, 241, 53, 0.10), transparent 60%),
+    radial-gradient(50rem 26rem at -10% 0%, rgba(255, 90, 60, 0.07), transparent 55%);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;

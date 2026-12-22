@@ -1,5 +1,5 @@
 {
-  "background_color": "#0B0D0F",
+  "background_color": "#1A2129",
   "categories": [
     "health",
     "fitness",
@@ -47,5 +47,5 @@
     }
   ],
   "start_url": "/",
-  "theme_color": "#0B0D0F"
+  "theme_color": "#1A2129"
 }
