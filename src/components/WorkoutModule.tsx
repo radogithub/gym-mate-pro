@@ -2,7 +2,13 @@
 
 import React, { useEffect, useState } from "react";
 import { EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
-import { generateRecommendedWorkout } from "@/lib/fitnessEngine";
+import {
+  generateRecommendedWorkout,
+  getPrescription,
+  getProgressionSuggestion,
+  rampUpSets,
+  WARM_UP_GUIDANCE,
+} from "@/lib/fitnessEngine";
 import { storage } from "@/lib/storage";
 import { WorkoutExerciseItem } from "@/types";
 import { UserProfile, WorkoutSession } from "@/types";
@@ -89,7 +95,8 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     const targetLog = { ...logs[setIndex] };
     targetLog.completed = !targetLog.completed;
     if (targetLog.completed && targetLog.repsCompleted === 0) {
-      targetLog.repsCompleted = 10;
+      const exDef = EXERCISES.find((e) => e.id === ex.exerciseId);
+      targetLog.repsCompleted = exDef ? getPrescription(exDef, profile).repMin : 8;
     }
     logs[setIndex] = targetLog;
     ex.logs = logs;
@@ -102,12 +109,15 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     }
   };
 
-  const updateSetField = (exIndex: number, setIndex: number, field: "weightKg" | "repsCompleted", value: number) => {
+  const updateSetField = (exIndex: number, setIndex: number, field: "weightKg" | "repsCompleted" | "rpe", value: number) => {
     if (!activeSession) return;
     const updated = { ...activeSession };
     const ex = { ...updated.exercises[exIndex] };
     const logs = [...ex.logs];
-    logs[setIndex] = { ...logs[setIndex], [field]: Math.max(0, value) };
+    logs[setIndex] = {
+      ...logs[setIndex],
+      [field]: field === "rpe" ? (value > 0 ? Math.min(10, Math.max(1, value)) : undefined) : Math.max(0, value),
+    };
     ex.logs = logs;
     updated.exercises = [...updated.exercises];
     updated.exercises[exIndex] = ex;
@@ -144,12 +154,27 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     const previousItem = activeSession.exercises[exIndex];
     const updated = { ...activeSession };
     updated.exercises = [...updated.exercises];
+    const newEx = EXERCISES.find((e) => e.id === newExerciseId);
+    const prescription = newEx ? getPrescription(newEx, profile) : null;
+    const progression =
+      newEx && prescription ? getProgressionSuggestion(newEx, prescription, history) : null;
     updated.exercises[exIndex] = {
       ...previousItem,
       exerciseId: newExerciseId,
       skipped: false,
+      // Prescription belongs to the new exercise, not the replaced one.
+      sets: prescription?.sets ?? previousItem.sets,
+      targetReps: prescription?.targetReps ?? previousItem.targetReps,
+      restSeconds: prescription?.restSeconds ?? previousItem.restSeconds,
+      suggestedWeightKg: progression?.suggestedWeightKg ?? 0,
       // Logged sets belonged to the old exercise; never carry them over.
-      logs: previousItem.logs.map((l) => ({ ...l, repsCompleted: 0, completed: false })),
+      logs: Array.from({ length: prescription?.sets ?? previousItem.sets }, (_, idx) => ({
+        setNumber: idx + 1,
+        targetReps: prescription?.targetReps ?? previousItem.targetReps,
+        weightKg: progression?.suggestedWeightKg ?? 0,
+        repsCompleted: 0,
+        completed: false,
+      })),
     };
     setUndoReplace({ index: exIndex, item: previousItem });
     setReplaceIndex(null);
@@ -372,6 +397,27 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
           )}
         </div>
 
+        <details className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm" open={elapsedSec < 300}>
+          <summary className="cursor-pointer font-bold">{WARM_UP_GUIDANCE.title}</summary>
+          <p className="mt-2 text-slate-500 dark:text-slate-400">{WARM_UP_GUIDANCE.general}</p>
+          <p className="mt-2 text-slate-500 dark:text-slate-400">{WARM_UP_GUIDANCE.rampNote}</p>
+          {(() => {
+            const firstCompound = activeSession.exercises.find((item) => {
+              const def = EXERCISES.find((e) => e.id === item.exerciseId);
+              return def && !item.skipped && getPrescription(def, profile).kind === "compound" && item.suggestedWeightKg >= 10;
+            });
+            if (!firstCompound) return null;
+            const def = EXERCISES.find((e) => e.id === firstCompound.exerciseId);
+            const ramps = rampUpSets(firstCompound.logs[0]?.weightKg || firstCompound.suggestedWeightKg);
+            if (!def || ramps.length === 0) return null;
+            return (
+              <p className="mt-2 font-medium">
+                Ramp-up for {def.name}: {ramps.map((r) => `${r.weightKg} kg × ${r.reps}`).join("  →  ")} → then your working sets.
+              </p>
+            );
+          })()}
+        </details>
+
         <div className="space-y-4">
           {activeSession.exercises.map((item, exIndex) => {
             const ex = EXERCISES.find((e) => e.id === item.exerciseId);
@@ -390,8 +436,22 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                   <div>
                     <h3 className="text-base font-bold">{ex.name}</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Target: {item.sets} sets × {item.targetReps}{item.targetReps.includes("sec") ? "" : " reps"} • Rest {item.restSeconds}s
+                      Target: {item.sets} sets × {item.targetReps}{item.targetReps.includes("sec") || item.targetReps.includes("/") || item.targetReps.includes("total") ? "" : " reps"} • Rest {item.restSeconds}s
                     </p>
+                    {(() => {
+                      const prescription = getPrescription(ex, profile);
+                      const progression = getProgressionSuggestion(ex, prescription, history);
+                      return (
+                        <>
+                          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                            Tempo: {prescription.tempo}. {prescription.effortNote}
+                          </p>
+                          <p className="mt-2 rounded-xl bg-blue-500/10 px-3 py-2 text-xs font-medium text-blue-500">
+                            {progression.headline}. <span className="font-normal">{progression.detail}</span>
+                          </p>
+                        </>
+                      );
+                    })()}
                   </div>
                   <div className="flex gap-2">
                     <button
@@ -452,7 +512,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                       }`}
                     >
                       <span className="col-span-2 font-semibold">Set {log.setNumber}</span>
-                      <div className="col-span-4 flex items-center gap-1">
+                      <div className="col-span-3 flex items-center gap-1">
                         <input
                           type="number"
                           value={log.weightKg}
@@ -461,7 +521,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                         />
                         <span>kg</span>
                       </div>
-                      <div className="col-span-4 flex items-center gap-1">
+                      <div className="col-span-3 flex items-center gap-1">
                         <input
                           type="number"
                           value={log.repsCompleted}
@@ -469,6 +529,19 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                           className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
                         />
                         <span>{item.targetReps.includes("sec") ? "sec" : "reps"}</span>
+                      </div>
+                      <div className="col-span-2 flex items-center gap-1">
+                        <input
+                          type="number"
+                          min={1}
+                          max={10}
+                          step={0.5}
+                          placeholder="RPE"
+                          aria-label="RPE (optional, 1-10: 10 means no reps left)"
+                          value={log.rpe ?? ""}
+                          onChange={(e) => updateSetField(exIndex, setIndex, "rpe", Number(e.target.value))}
+                          className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
+                        />
                       </div>
                       <div className="col-span-2 flex justify-end">
                         <button
@@ -554,6 +627,9 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
             <h2 className="mt-2 text-xl font-bold">Personalized {profile.fitnessLevel} Session</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
               Adapted to your {profile.workoutDurationMin} min • {profile.location} • {profile.availableEquipment.length} equipment types
+            </p>
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+              {WARM_UP_GUIDANCE.title}: {WARM_UP_GUIDANCE.general}
             </p>
           </div>
           <button

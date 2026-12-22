@@ -1,24 +1,51 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const TITLE = "Gym Mate Pro — Workout & Nutrition Coach for Indian Beginners";
+const DESCRIPTION =
+  "Simple gym and home workout plans, clear exercise form guides, and vegetarian-aware Indian meal and protein tracking. Built for beginners in India, works offline, no account needed.";
+
 export const metadata: Metadata = {
-  title: "Gym Mate Pro — Workout, Nutrition & Form Coach",
-  description:
-    "Offline-first workout plans, exercise form guides, muscle explorer, and Indian nutrition tracking.",
+  title: TITLE,
+  description: DESCRIPTION,
+  applicationName: "Gym Mate Pro",
   manifest: "/manifest.json",
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+    apple: [{ url: "/icons/icon-base.svg", type: "image/svg+xml" }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Gym Mate Pro",
+    statusBarStyle: "black-translucent",
+  },
+  openGraph: {
+    type: "website",
+    siteName: "Gym Mate Pro",
+    title: TITLE,
+    description: DESCRIPTION,
+    locale: "en_IN",
+    images: [{ url: "/icons/icon-base.svg", width: 512, height: 512, alt: "Gym Mate Pro logo" }],
+  },
+  twitter: {
+    card: "summary",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/icons/icon-base.svg"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0B0D0F",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        <link rel="manifest" href="/manifest.json" />
-        <meta name="theme-color" content="#0B0D0F" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="apple-mobile-web-app-title" content="Gym Mate Pro" />
-        <link rel="apple-touch-icon" href="/icons/icon-base.svg" />
-      </head>
+    <html lang="en-IN" className="dark" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
         {children}
         <script

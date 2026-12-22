@@ -1,40 +1,51 @@
 {
-  "name": "Gym Mate Pro",
-  "short_name": "Gym Mate",
-  "description": "Your offline-first fitness companion for workouts, nutrition, and progress tracking",
-  "start_url": "/",
+  "background_color": "#0B0D0F",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
+  "description": "A workout and nutrition coach built for Indian beginners: simple gym and home plans, clear exercise form guides, and vegetarian-aware Indian meal and protein tracking. Works offline, no account needed.",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#1e293b",
-  "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon-base.svg",
+      "purpose": "any",
+      "sizes": "any",
+      "src": "/icon.svg",
+      "type": "image/svg+xml"
+    },
+    {
+      "purpose": "maskable",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "maskable any"
+      "src": "/icons/icon-base.svg",
+      "type": "image/svg+xml"
     }
   ],
-  "categories": ["health", "fitness", "sports"],
-  "screenshots": [],
+  "lang": "en-IN",
+  "name": "Gym Mate Pro — Workout & Nutrition Coach",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "short_name": "Gym Mate Pro",
   "shortcuts": [
     {
+      "description": "Begin today's workout session",
       "name": "Start Workout",
       "short_name": "Workout",
-      "description": "Begin a new workout session",
       "url": "/#workouts"
     },
     {
+      "description": "Track your meals and protein",
       "name": "Log Food",
       "short_name": "Nutrition",
-      "description": "Track your meals and macros",
       "url": "/#nutrition"
     },
     {
+      "description": "View your fitness progress",
       "name": "Progress",
       "short_name": "Progress",
-      "description": "View your fitness progress",
       "url": "/#progress"
     }
-  ]
+  ],
+  "start_url": "/",
+  "theme_color": "#0B0D0F"
 }

@@ -21,12 +21,15 @@ import { ChallengesModule, ProgressModule } from "@/components/ProgressAndSocial
 import { GymBuddyModule, ProfileModule } from "@/components/GymBuddyAndProfileModule";
 import {
   Activity,
+  ArrowRight,
   BookOpen,
   Bot,
+  CheckCircle2,
+  ChevronDown,
+  Droplets,
   Dumbbell,
   Flame,
   Home,
-  Sparkles,
   TrendingUp,
   Trophy,
   User,
@@ -82,6 +85,21 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: "profile", label: "Profile", icon: User },
 ];
 
+/** Brand lockup: the G + dumbbell mark from /icon.svg beside the wordmark. */
+function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
+  const mark = size === "lg" ? "h-14 w-14" : "h-9 w-9";
+  const word = size === "lg" ? "text-2xl" : "text-base";
+  return (
+    <span className="flex items-center gap-2.5">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/icon.svg" alt="" aria-hidden="true" className={`${mark} shrink-0 rounded-[22%]`} />
+      <span className={`${word} font-extrabold leading-none tracking-tight`}>
+        Gym Mate <span className="text-lime-600 dark:text-lime-400">Pro</span>
+      </span>
+    </span>
+  );
+}
+
 export default function GymMateProApp() {
   const [hydrated, setHydrated] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -93,6 +111,7 @@ export default function GymMateProApp() {
   const [challenges, setChallenges] = useState<Challenge[]>(DEFAULT_CHALLENGES);
   const [badges, setBadges] = useState<AchievementBadge[]>(DEFAULT_BADGES);
   const [waterMl, setWaterMl] = useState(0);
+  const [showScoreInfo, setShowScoreInfo] = useState(false);
 
   const today = new Date().toISOString().split("T")[0];
 
@@ -127,8 +146,8 @@ export default function GymMateProApp() {
   };
 
   const handleSaveWorkout = async (session: WorkoutSession) => {
-    // Integrity guard: a session with no logged sets earns no XP,
-    // streak, challenge progress or badges.
+    // A session with no logged sets earns no XP, streak, challenge
+    // progress or badges.
     if (!session.totalSets || session.totalSets <= 0) return;
     const updatedWorkouts = [session, ...workouts];
     setWorkouts(updatedWorkouts);
@@ -210,33 +229,75 @@ export default function GymMateProApp() {
   );
 
   if (!hydrated) {
-    return <div className="min-h-screen bg-slate-950" />;
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#0B0D0F] text-slate-50">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon.svg" alt="" aria-hidden="true" className="gmp-splash-logo h-20 w-20 rounded-[22%]" />
+        <p className="text-xl font-extrabold tracking-tight">
+          Gym Mate <span className="text-lime-400">Pro</span>
+        </p>
+        <p className="text-sm text-slate-400" role="status">
+          Loading your plan…
+        </p>
+      </div>
+    );
   }
 
   if (!profile || !profile.onboardingCompleted) {
     return <OnboardingFlow onComplete={handleOnboardingComplete} />;
   }
 
-  const fitnessScore = Math.min(
-    100,
-    40 + (workouts.some((w) => w.date === today) ? 30 : 0) + (todayProtein >= (nutritionTargets?.proteinG || 80) * 0.7 ? 20 : 10) + Math.min(10, profile.streakDays * 2)
-  );
+  const workedOutToday = workouts.some((w) => w.date === today);
+  const proteinTarget = nutritionTargets?.proteinG || 80;
+  const calorieTarget = nutritionTargets?.targetCalories || 2000;
+  const mealsLoggedToday = foodLogs.filter((f) => f.date === today).length;
+
+  // Daily Fitness Score: points only for things actually done today.
+  // No free base points — a fresh morning starts near zero and climbs.
+  const scoreParts = [
+    {
+      label: "Workout done today",
+      detail: workedOutToday ? "Session logged" : "No session logged yet",
+      earned: workedOutToday ? 40 : 0,
+      max: 40,
+    },
+    {
+      label: "Protein target",
+      detail: `${Math.round(todayProtein)}g of ${proteinTarget}g`,
+      earned: Math.round(30 * Math.min(1, todayProtein / proteinTarget)),
+      max: 30,
+    },
+    {
+      label: "Training streak",
+      detail: `${profile.streakDays}-day streak (full points at 7 days)`,
+      earned: Math.round(20 * Math.min(1, profile.streakDays / 7)),
+      max: 20,
+    },
+    {
+      label: "Water",
+      detail: `${(waterMl / 1000).toFixed(1)}L of 2.0L`,
+      earned: Math.round(10 * Math.min(1, waterMl / 2000)),
+      max: 10,
+    },
+  ];
+  const fitnessScore = scoreParts.reduce((sum, p) => sum + p.earned, 0);
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  const firstName = profile.name.trim().split(/\s+/)[0];
 
   return (
     <div className="flex min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      {/* Desktop Sidebar */}
+      {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--border-color)] bg-[var(--bg-card)] p-4 lg:flex">
-        <div className="mb-6 flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-slate-950">
-            <Dumbbell className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-base font-extrabold tracking-tight">GYM MATE PRO</h1>
-            <p className="text-[10px] text-slate-400">Workout & Nutrition Coach</p>
-          </div>
+        <div className="mb-1 px-2 pt-1">
+          <BrandLockup />
+          <p className="mt-2 px-0.5 text-xs text-[var(--text-secondary)]">
+            Workout &amp; nutrition coach
+          </p>
         </div>
 
-        <nav className="flex-1 space-y-1">
+        <nav className="mt-5 flex-1 space-y-1" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
@@ -245,43 +306,49 @@ export default function GymMateProApp() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveNav(item.id)}
-                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                aria-current={active ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                   active
-                    ? "bg-blue-600 text-slate-950 shadow-sm"
-                    : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/70"
+                    ? "bg-lime-400/15 font-semibold text-lime-700 dark:text-lime-400"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-4 w-4 shrink-0" />
                 {item.label}
               </button>
             );
           })}
         </nav>
 
-        <div className="mt-4 rounded-2xl bg-slate-100 p-3 text-xs dark:bg-slate-800/80">
-          <p className="font-bold">Level {profile.level} • {profile.xp} XP</p>
-          <p className="text-slate-500 dark:text-slate-400">{profile.streakDays}-day streak 🔥</p>
+        <div className="gmp-card mt-4 bg-[var(--bg-elevated)] p-3 text-xs">
+          <p className="font-bold">
+            Level {profile.level} · {profile.xp} XP
+          </p>
+          <p className="mt-0.5 flex items-center gap-1 text-[var(--text-secondary)]">
+            <Flame className="h-3.5 w-3.5 text-lime-600 dark:text-lime-400" />
+            {profile.streakDays}-day streak
+          </p>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 pb-24 lg:pb-8">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 px-4 py-3 backdrop-blur lg:px-8">
-          <div className="flex items-center gap-2 lg:hidden">
-            <Dumbbell className="h-5 w-5 text-blue-500" />
-            <span className="font-extrabold tracking-tight">GYM MATE PRO</span>
+      {/* Main content */}
+      <main className="min-w-0 flex-1 pb-24 lg:pb-8">
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[var(--border-color)] bg-[var(--bg-card)]/90 px-4 py-3 backdrop-blur lg:px-8">
+          <div className="lg:hidden">
+            <BrandLockup />
           </div>
-          <h2 className="hidden text-lg font-bold lg:block">
+          <h2 className="hidden text-lg font-bold tracking-tight lg:block">
             {NAV_ITEMS.find((n) => n.id === activeNav)?.label}
           </h2>
-          <div className="flex items-center gap-3 text-xs font-semibold">
-            <span className="flex items-center gap-1 rounded-full bg-lime-500/15 px-3 py-1 text-lime-500">
-              <Flame className="h-3.5 w-3.5" /> {profile.streakDays}d Streak
+          <div className="flex shrink-0 items-center gap-2 text-xs font-semibold">
+            <span className="flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3 py-1.5">
+              <Flame className="h-3.5 w-3.5 text-lime-600 dark:text-lime-400" />
+              {profile.streakDays}-day streak
             </span>
             <button
               type="button"
               onClick={() => setActiveNav("profile")}
-              className="rounded-full bg-blue-600/15 px-3 py-1 text-blue-500"
+              className="max-w-[8rem] truncate rounded-full border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3 py-1.5 transition-colors hover:border-lime-500"
             >
               {profile.name}
             </button>
@@ -290,100 +357,191 @@ export default function GymMateProApp() {
 
         <div className="mx-auto max-w-5xl p-4 lg:p-8">
           {activeNav === "home" && (
-            <div className="space-y-6">
-              {/* Fitnest-Style Hero: Electric Lime Calorie Gauge + Daily Score */}
-              <div className="grid gap-4 md:grid-cols-3">
-                <div className="flex flex-col justify-between rounded-3xl bg-lime-400 p-6 text-slate-950 shadow-lg md:col-span-2">
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="rounded-full bg-slate-950/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider">
-                        {goalLabel(profile.primaryGoal)}
-                      </span>
-                      <h2 className="mt-3 text-2xl font-extrabold">Your Daily Calories</h2>
-                      <p className="text-xs font-medium text-slate-800">
-                        {Math.round(todayCalories)} eaten • {Math.max(0, (nutritionTargets?.targetCalories || 2000) - Math.round(todayCalories))} kcal remaining
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-3xl font-black">{nutritionTargets?.targetCalories}</p>
-                      <p className="text-[11px] font-bold uppercase">kcal target</p>
-                    </div>
-                  </div>
-
-                  {/* Semi-circular progress bar */}
-                  <div className="mt-5">
-                    <div className="h-3 w-full overflow-hidden rounded-full bg-slate-950/15">
-                      <div
-                        className="h-full rounded-full bg-slate-950 transition-all duration-500"
-                        style={{
-                          width: `${Math.min(100, Math.round((todayCalories / (nutritionTargets?.targetCalories || 2000)) * 100))}%`,
-                        }}
-                      />
-                    </div>
-                    <div className="mt-3 flex items-center justify-between text-xs font-bold">
-                      <span>Protein: {Math.round(todayProtein)}g / {nutritionTargets?.proteinG}g</span>
-                      <button
-                        type="button"
-                        onClick={() => setActiveNav("nutrition")}
-                        className="rounded-full bg-slate-950 px-3 py-1 text-lime-400 hover:bg-slate-800"
-                      >
-                        Log Meal →
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Daily Fitness Score</p>
-                    <p className="mt-2 text-4xl font-black text-lime-500">{fitnessScore}</p>
-                    <p className="text-xs text-slate-500">out of 100</p>
-                  </div>
-                  <div className="mt-4 rounded-2xl bg-slate-100 p-3 text-xs dark:bg-slate-800/80">
-                    <p className="font-semibold">Recovery Reminder</p>
-                    <p className="text-slate-500 dark:text-slate-400">Aim for {profile.sleepHours}+ hrs sleep tonight.</p>
-                  </div>
-                </div>
+            <div className="space-y-4">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  {greeting}, {firstName}
+                </h2>
+                <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                  Goal: {goalLabel(profile.primaryGoal)} · Level {profile.level} · {profile.xp} XP
+                </p>
               </div>
 
-              {/* Today's Exercise & Coach Buddy Cards */}
-              <div className="grid gap-4 md:grid-cols-2">
-                <div className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-                  <div>
-                    <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-blue-500">
-                      Today&apos;s Exercise
-                    </span>
-                    <h3 className="mt-2 text-lg font-bold capitalize">{profile.fitnessLevel} {profile.location} Session</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      {profile.workoutDurationMin} Minutes • Adaptive Split
+              {/* 1. Today's workout — the main job of the day, first. */}
+              <section className="gmp-card p-5 sm:p-6" aria-label="Today's workout">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="gmp-eyebrow">Today&apos;s workout</p>
+                    <h3 className="mt-1.5 text-xl font-bold capitalize tracking-tight">
+                      {profile.fitnessLevel}{" "}
+                      {profile.location === "both" ? "gym or home" : profile.location} session
+                    </h3>
+                    <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                      About {profile.workoutDurationMin} minutes, matched to your level and
+                      equipment.
                     </p>
+                    {workedOutToday ? (
+                      <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-lime-700 dark:text-lime-400">
+                        <CheckCircle2 className="h-4 w-4" /> Done for today — nice work. Recovery
+                        counts too.
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                        Not started yet. Even a short session keeps your streak alive.
+                      </p>
+                    )}
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveNav("workouts")}
-                    className="rounded-2xl bg-lime-400 px-4 py-3 text-xs font-extrabold text-slate-950 hover:bg-lime-300"
+                    className="gmp-btn-primary shrink-0"
                   >
-                    Start →
+                    {workedOutToday ? "View workout" : "Start workout"}
+                    <ArrowRight className="h-4 w-4" />
                   </button>
                 </div>
+              </section>
 
-                <button
-                  type="button"
-                  onClick={() => setActiveNav("buddy")}
-                  className="flex items-center justify-between rounded-3xl border border-slate-200 bg-white p-6 text-left transition hover:border-blue-500/50 dark:border-slate-800 dark:bg-slate-900"
-                >
-                  <div>
-                    <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-lime-500">
-                      <Sparkles className="h-4 w-4" /> Coach Tips
-                    </p>
-                    <h3 className="mt-1 text-base font-bold">Need form tips or motivation?</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      &ldquo;Master form before adding weight. Tap to chat!&rdquo;
-                    </p>
+              {/* 2. Nutrition and daily score. */}
+              <div className="grid gap-4 md:grid-cols-2">
+                <section className="gmp-card p-5 sm:p-6" aria-label="Today's nutrition">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="gmp-eyebrow">Food today</p>
+                      <p className="tabular-nums mt-1.5 text-2xl font-extrabold tracking-tight">
+                        {Math.round(todayCalories).toLocaleString("en-IN")}
+                        <span className="text-sm font-semibold text-[var(--text-secondary)]">
+                          {" "}
+                          / {calorieTarget.toLocaleString("en-IN")} kcal
+                        </span>
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveNav("nutrition")}
+                      className="gmp-btn-secondary min-h-0 shrink-0 px-3.5 py-2 text-xs"
+                    >
+                      Log meal
+                    </button>
                   </div>
-                  <Bot className="h-8 w-8 shrink-0 text-blue-500" />
-                </button>
+
+                  <div
+                    className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+                    role="progressbar"
+                    aria-valuenow={Math.min(100, Math.round((todayCalories / calorieTarget) * 100))}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Calories eaten against today's target"
+                  >
+                    <div
+                      className="h-full rounded-full bg-lime-400 transition-all duration-500"
+                      style={{
+                        width: `${Math.min(100, Math.round((todayCalories / calorieTarget) * 100))}%`,
+                      }}
+                    />
+                  </div>
+
+                  {mealsLoggedToday === 0 ? (
+                    <p className="mt-3 text-sm text-[var(--text-secondary)]">
+                      No meals logged yet today. Add your first meal to see calories and protein
+                      here.
+                    </p>
+                  ) : (
+                    <p className="tabular-nums mt-3 text-sm text-[var(--text-secondary)]">
+                      {Math.max(0, calorieTarget - Math.round(todayCalories)).toLocaleString("en-IN")}{" "}
+                      kcal left · Protein {Math.round(todayProtein)}g of {proteinTarget}g
+                    </p>
+                  )}
+
+                  <div className="mt-4 flex items-center justify-between border-t border-[var(--border-color)] pt-3">
+                    <p className="tabular-nums flex items-center gap-1.5 text-sm font-medium">
+                      <Droplets className="h-4 w-4 text-lime-600 dark:text-lime-400" />
+                      Water {(waterMl / 1000).toFixed(1)}L
+                      <span className="font-normal text-[var(--text-secondary)]">of 2.0L</span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleAddWater(250)}
+                      className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold transition-colors hover:border-lime-500 active:scale-[0.98]"
+                    >
+                      + 250 ml
+                    </button>
+                  </div>
+                </section>
+
+                <section className="gmp-card p-5 sm:p-6" aria-label="Daily fitness score">
+                  <p className="gmp-eyebrow">Daily fitness score</p>
+                  <p className="tabular-nums mt-1.5 text-4xl font-extrabold tracking-tight">
+                    {fitnessScore}
+                    <span className="text-base font-semibold text-[var(--text-secondary)]">
+                      {" "}
+                      / 100
+                    </span>
+                  </p>
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    Points for what you actually do today — workout, protein, streak and water.
+                    Nothing is given for free.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowScoreInfo((v) => !v)}
+                    aria-expanded={showScoreInfo}
+                    className="mt-3 flex items-center gap-1 text-sm font-semibold text-lime-700 hover:underline dark:text-lime-400"
+                  >
+                    How is this calculated?
+                    <ChevronDown
+                      className={`h-4 w-4 transition-transform ${showScoreInfo ? "rotate-180" : ""}`}
+                    />
+                  </button>
+
+                  {showScoreInfo && (
+                    <ul className="mt-3 space-y-2 border-t border-[var(--border-color)] pt-3 text-sm">
+                      {scoreParts.map((part) => (
+                        <li key={part.label} className="flex items-baseline justify-between gap-3">
+                          <span>
+                            <span className="font-medium">{part.label}</span>{" "}
+                            <span className="text-[var(--text-secondary)]">— {part.detail}</span>
+                          </span>
+                          <span className="tabular-nums shrink-0 font-semibold">
+                            {part.earned}
+                            <span className="font-normal text-[var(--text-secondary)]">
+                              /{part.max}
+                            </span>
+                          </span>
+                        </li>
+                      ))}
+                      <li className="pt-1 text-xs text-[var(--text-secondary)]">
+                        It is a simple daily habit check, not a medical measure. A low score in the
+                        morning is normal — it climbs as you train, eat and drink.
+                      </li>
+                    </ul>
+                  )}
+
+                  <p className="mt-4 border-t border-[var(--border-color)] pt-3 text-sm text-[var(--text-secondary)]">
+                    Tonight: aim for {profile.sleepHours}+ hours of sleep to recover.
+                  </p>
+                </section>
               </div>
+
+              {/* 3. Coach tips. */}
+              <button
+                type="button"
+                onClick={() => setActiveNav("buddy")}
+                className="gmp-card flex w-full items-center justify-between gap-4 p-5 text-left transition-colors hover:border-lime-500 sm:p-6"
+              >
+                <div>
+                  <p className="gmp-eyebrow">Gym Buddy</p>
+                  <h3 className="mt-1.5 text-base font-bold tracking-tight">
+                    Questions on form, food or motivation?
+                  </h3>
+                  <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
+                    Ask your coach — for example, how to hit your protein target with vegetarian
+                    meals.
+                  </p>
+                </div>
+                <Bot className="h-8 w-8 shrink-0 text-lime-600 dark:text-lime-400" />
+              </button>
             </div>
           )}
 
@@ -422,6 +580,7 @@ export default function GymMateProApp() {
           {activeNav === "profile" && (
             <ProfileModule
               profile={profile}
+              onProfileUpdate={setProfile}
               theme={theme}
               onToggleTheme={toggleTheme}
               onResetApp={handleResetApp}
@@ -430,8 +589,11 @@ export default function GymMateProApp() {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation: 5 tabs, full labels, no truncation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-1 py-1.5 backdrop-blur lg:hidden">
+      {/* Mobile bottom navigation: 5 tabs, full labels */}
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-1 py-1.5 backdrop-blur lg:hidden"
+        aria-label="Main"
+      >
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeNav === item.id;
@@ -441,8 +603,10 @@ export default function GymMateProApp() {
               type="button"
               onClick={() => setActiveNav(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold ${
-                active ? "text-lime-400" : "text-slate-400"
+              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold transition-colors ${
+                active
+                  ? "bg-lime-400/15 text-lime-700 dark:text-lime-400"
+                  : "text-[var(--text-secondary)]"
               }`}
             >
               <Icon className="h-5 w-5" />

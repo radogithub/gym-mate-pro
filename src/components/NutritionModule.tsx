@@ -57,6 +57,34 @@ export function NutritionModule({
     );
   }, [todayLogs]);
 
+  const proteinGap = Math.max(0, Math.round(targets.proteinG - totals.protein));
+  // Real Indian portions that close a protein gap. Grams match the food
+  // database entries where they exist (soya chunks, paneer, dal, curd...).
+  const proteinGapOptions: { label: string; proteinG: number; kcal: number }[] = (() => {
+    const all = {
+      soya: { label: "Soya chunks curry — 50g dry (1 cup soaked)", proteinG: 26, kcal: 173 },
+      paneer: { label: "Paneer bhurji / tikka — 100g paneer", proteinG: 18, kcal: 265 },
+      hungCurd: { label: "Hung curd (Greek-style) — 200g with fruit", proteinG: 20, kcal: 190 },
+      dal: { label: "Thick dal — 1 big bowl (200g) + 1 roti", proteinG: 15, kcal: 300 },
+      sproutsPeanuts: { label: "Sprouts chaat 100g + roasted peanuts 30g", proteinG: 15, kcal: 246 },
+      milkPeanuts: { label: "Toned milk 250ml + peanuts 30g", proteinG: 15, kcal: 311 },
+      whey: { label: "Whey shake — 1 scoop (optional, not required)", proteinG: 25, kcal: 110 },
+      plantShake: { label: "Plant protein shake — 1 scoop (optional)", proteinG: 22, kcal: 130 },
+      eggs: { label: "2 boiled eggs + 1 glass milk", proteinG: 20, kcal: 305 },
+      chicken: { label: "Grilled chicken breast — 100g cooked", proteinG: 31, kcal: 165 },
+    };
+    switch (profile.dietType) {
+      case "vegan":
+        return [all.soya, all.dal, all.sproutsPeanuts, all.plantShake];
+      case "vegetarian":
+        return [all.soya, all.paneer, all.hungCurd, all.dal, all.sproutsPeanuts, all.whey];
+      case "eggetarian":
+        return [all.soya, all.eggs, all.paneer, all.hungCurd, all.whey];
+      default:
+        return [all.chicken, all.eggs, all.soya, all.paneer, all.whey];
+    }
+  })();
+
   const filteredFoods = useMemo(() => {
     return FOODS.filter((f) => {
       const matchesDiet = f.dietTypes.includes(profile.dietType);
@@ -105,7 +133,7 @@ export function NutritionModule({
           <div>
             <h2 className="text-xl font-bold">Personal Nutrition Coach</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              BMR: {targets.bmr} kcal • TDEE: {targets.tdee} kcal • {targets.note}
+              BMR: {targets.bmr} kcal • TDEE: {targets.tdee} kcal • Protein {targets.proteinPerKg}g/kg • {targets.note}
             </p>
           </div>
           <span className="rounded-full bg-lime-500/15 px-3 py-1 text-xs font-semibold text-lime-500">
@@ -146,6 +174,9 @@ export function NutritionModule({
             <Droplets className="h-5 w-5 text-blue-500" />
             <span>
               Hydration: <strong>{(waterMl / 1000).toFixed(2)}L</strong> / {targets.waterLiters}L
+              <span className="block text-xs font-normal text-slate-400">
+                Total fluids for the day (water, chai, milk, dal all count). Add ~500 ml on training days and in summer heat; thirst and pale-yellow urine are good guides.
+              </span>
             </span>
           </div>
           <div className="flex gap-2">
@@ -166,6 +197,32 @@ export function NutritionModule({
           </div>
         </div>
       </div>
+
+      {proteinGap >= 10 && (
+        <div className="rounded-3xl border border-blue-500/30 bg-blue-500/5 p-6">
+          <h3 className="text-base font-bold">
+            {Math.round(totals.protein)}g of {targets.proteinG}g protein so far — {proteinGap}g to go
+          </h3>
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            No need to hit it exactly; landing within ~10g is fine. Pick one option that fits your remaining calories, or split the gap across your next meals (aim 25-40g protein per meal):
+          </p>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+            {proteinGapOptions.map((opt) => (
+              <li key={opt.label} className="flex items-center justify-between gap-2 rounded-xl bg-white/70 px-3 py-2 text-sm dark:bg-slate-900/70">
+                <span>{opt.label}</span>
+                <span className="shrink-0 text-xs font-semibold text-blue-500">
+                  +{opt.proteinG}g protein • {opt.kcal} kcal
+                </span>
+              </li>
+            ))}
+          </ul>
+          {(profile.dietType === "vegetarian" || profile.dietType === "vegan") && (
+            <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              Vegetarian tip: dal + roti/rice together, and soya chunks a few times a week, cover your amino acids without any supplement. Whey is a convenience, never a requirement.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Food Search & Logger */}
       <div className="grid gap-6 lg:grid-cols-2">
@@ -304,6 +361,10 @@ export function NutritionModule({
           )}
         </div>
       </div>
+
+      <p className="text-[11px] leading-relaxed text-slate-400">
+        Targets are estimates for healthy adults (Mifflin-St Jeor BMR × activity level, with a capped deficit/surplus and a minimum-calorie floor — no crash diets). They are general fitness guidance, not medical or dietetic advice. If you are under 18, pregnant or breastfeeding, or have diabetes, kidney, thyroid, heart or eating-disorder history, please set your targets with a doctor or registered dietitian. Food values are typical portions; home recipes vary.
+      </p>
     </div>
   );
 }
