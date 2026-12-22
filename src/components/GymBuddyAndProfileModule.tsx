@@ -74,8 +74,8 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
             <Bot className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold">Gym Buddy Coach Tips</h2>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <h2 className="text-base font-bold">Coach Tips</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Based on your profile • Works offline
             </p>
           </div>
@@ -346,7 +346,7 @@ export function ProfileModule({
               <User className="h-7 w-7" />
             </div>
             <div>
-              <h2 className="text-xl font-bold">{current.name}</h2>
+              <h2 className="text-2xl font-bold">{current.name}</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {current.age} yrs • {current.heightCm} cm • {current.weightKg} kg •{" "}
                 {goalLabel(current.primaryGoal)} • Level {current.level} • {current.xp} XP
@@ -375,10 +375,9 @@ export function ProfileModule({
             <Palette className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-base font-bold">App colour</h3>
+            <h3 className="text-lg font-bold">App colour</h3>
             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Pick a colour and the whole app changes instantly. Your choice is saved on
-              this device and works in dark and light mode.
+              Tap a colour. Saved automatically.
             </p>
           </div>
         </div>
@@ -424,7 +423,7 @@ export function ProfileModule({
                 <span className="mt-2 block text-[13px] font-extrabold leading-tight">
                   {option.name}
                 </span>
-                <span className="mt-0.5 block text-[11px] leading-tight text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 block text-xs leading-tight text-slate-500 dark:text-slate-400">
                   {option.description}
                 </span>
                 <span
@@ -451,10 +450,9 @@ export function ProfileModule({
 
       {/* Editable profile & settings */}
       <section className={cardClass} aria-label="Edit profile and settings">
-        <h3 className="text-base font-bold">Your Profile &amp; Settings</h3>
+        <h3 className="text-lg font-bold">Profile</h3>
         <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Update these anytime — your calorie, protein and workout recommendations are
-          recalculated from them.
+          Targets update automatically.
         </p>
 
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -692,7 +690,7 @@ export function ProfileModule({
       >
         <div className="flex items-center gap-2">
           <Crown className="h-5 w-5 text-lime-500" />
-          <h3 className="text-base font-bold">Free vs Pro</h3>
+          <h3 className="text-lg font-bold">Free vs Pro</h3>
         </div>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
           The core app is free. <strong>Pro is launching soon</strong> at a founding price of{" "}
@@ -729,7 +727,7 @@ export function ProfileModule({
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
           If any early-access feature moves behind Pro at launch, we will announce it clearly
           first. Your logged data stays yours and exportable either way.
         </p>
@@ -774,7 +772,7 @@ export function ProfileModule({
                 <Sparkles className="h-4 w-4" /> I&apos;m Interested in Pro
               </button>
             </div>
-            <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400">
+            <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
               Stored on this device only until accounts launch — nothing is sent to a server
               and no payment is taken.
             </p>
@@ -784,7 +782,7 @@ export function ProfileModule({
 
       {/* Trust: privacy, terms, support */}
       <section className={cardClass} aria-label="Privacy, terms and support">
-        <h3 className="text-base font-bold">Privacy, Terms &amp; Support</h3>
+        <h3 className="text-lg font-bold">Privacy & Terms</h3>
 
         <details className="mt-3 rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
           <summary className="flex cursor-pointer items-center gap-2 text-sm font-semibold">
@@ -868,10 +866,9 @@ export function ProfileModule({
 
       {/* Data & backup */}
       <div className={cardClass}>
-        <h3 className="mb-1 text-base font-bold">Your Data</h3>
+        <h3 className="mb-1 text-lg font-bold">Your Data</h3>
         <p className="mb-4 text-xs text-slate-500 dark:text-slate-400">
-          Export a full JSON backup anytime. Reset permanently deletes the on-device copy
-          (profile, workouts, food logs, progress) and signs you out.
+          Export a backup, or reset everything.
         </p>
         <div className="flex flex-wrap gap-3">
           <button
@@ -910,7 +907,7 @@ export function ProfileModule({
         </div>
       </div>
 
-      <p className="text-center text-[11px] text-slate-400">
+      <p className="text-center text-xs text-slate-400">
         Exercise data by{" "}
         <a
           href="https://repdb.co"

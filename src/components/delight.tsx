@@ -416,7 +416,7 @@ export function CelebrationModal({
                 <CountUp value={stat.value} format={stat.format} />
                 {stat.suffix && <span className="text-xs font-semibold text-[var(--text-secondary)]"> {stat.suffix}</span>}
               </p>
-              <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wide text-[var(--text-secondary)]">
+              <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-[var(--text-secondary)]">
                 {stat.label}
               </p>
             </div>

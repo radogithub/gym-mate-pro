@@ -157,14 +157,14 @@ export function ExerciseAnimationPlayer({
         </div>
         <p className="text-sm font-bold">{name}</p>
         {primaryMusclesLabel && (
-          <span className="rounded-full bg-[var(--muscle-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--muscle-text)]">
+          <span className="rounded-full bg-[var(--muscle-soft)] px-3 py-1 text-xs font-semibold text-[var(--muscle-text)]">
             {primaryMusclesLabel}
           </span>
         )}
         <p className="max-w-[260px] text-xs text-slate-400">
           Follow the step-by-step instructions below. Form guide illustration coming soon.
         </p>
-        <span className="rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-[11px] font-semibold text-slate-400">
+        <span className="rounded-full border border-[var(--border-color)] px-2.5 py-0.5 text-xs font-semibold text-slate-400">
           Tempo {tempoLabel}
         </span>
       </div>
@@ -179,12 +179,12 @@ export function ExerciseAnimationPlayer({
             <figure className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={media.start} alt={`${name} start position`} className="h-full w-full object-contain" />
-              <figcaption className="absolute bottom-2 left-2 rounded-full bg-slate-950/80 px-2 py-0.5 text-[10px] font-bold text-white">Start</figcaption>
+              <figcaption className="absolute bottom-2 left-2 rounded-full bg-slate-950/80 px-2 py-0.5 text-xs font-bold text-white">Start</figcaption>
             </figure>
             <figure className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={media.peak} alt={`${name} peak position`} className="h-full w-full object-contain" />
-              <figcaption className="absolute bottom-2 left-2 rounded-full bg-slate-950/80 px-2 py-0.5 text-[10px] font-bold text-white">Peak</figcaption>
+              <figcaption className="absolute bottom-2 left-2 rounded-full bg-slate-950/80 px-2 py-0.5 text-xs font-bold text-white">Peak</figcaption>
             </figure>
           </div>
         ) : (
@@ -207,10 +207,10 @@ export function ExerciseAnimationPlayer({
           </>
         )}
 
-        <span className="absolute left-3 top-3 rounded-full bg-slate-950/85 px-3 py-1 text-[11px] font-bold text-lime-400">
+        <span className="absolute left-3 top-3 rounded-full bg-slate-950/85 px-3 py-1 text-xs font-bold text-lime-400">
           {phase.label} · {phase.cue}
         </span>
-        <span className="absolute right-3 top-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-[11px] font-semibold text-white">
+        <span className="absolute right-3 top-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-xs font-semibold text-white">
           Tempo {tempoLabel}
         </span>
       </div>

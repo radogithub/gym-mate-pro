@@ -97,11 +97,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               className="h-12 w-12 shrink-0 rounded-[22%]"
             />
             <div>
-              <h1 className="text-xl font-extrabold leading-tight tracking-tight">
+              <h1 className="text-3xl font-extrabold leading-tight tracking-tight">
                 Gym Mate <span className="text-lime-600 dark:text-lime-400">Pro</span>
               </h1>
               <p className="text-xs text-[var(--text-secondary)]">
-                Workout plans, form guides and Indian nutrition coaching.
+                Plans, form guides, Indian food.
               </p>
             </div>
           </div>
@@ -131,15 +131,13 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
               Start training with a plan that fits your life
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-              Made for beginners in India — at the gym or at home, with food you actually eat.
-              Answer a few questions and we will build your plan. It takes about a minute, works
-              offline, and needs no account.
+              Made for Indian beginners. Gym or home, food you actually eat. About a minute, no account.
             </p>
             <ul className="mt-4 space-y-2 text-sm">
               {[
-                "A simple weekly plan matched to your level and equipment",
-                "Clear form guides so you lift safely from day one",
-                "Vegetarian-aware Indian meals with honest protein targets",
+                "Weekly plan for your level",
+                "Clear form guides",
+                "Indian meals, honest protein",
               ].map((point) => (
                 <li key={point} className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-600 dark:text-lime-400" />
@@ -151,8 +149,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
 
         {step === 1 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold tracking-tight">About you</h2>
+          <div className="space-y-5">
+            <h2 className="text-xl font-bold tracking-tight">About you</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="gmp-label">Your Name</label>
@@ -230,8 +228,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
 
         {step === 2 && (
-          <div className="space-y-4">
-            <h2 className="text-lg font-bold tracking-tight">Your training</h2>
+          <div className="space-y-5">
+            <h2 className="text-xl font-bold tracking-tight">Your training</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="gmp-label">Current Level</label>
@@ -324,8 +322,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
 
         {step === 3 && (
-          <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <div className="space-y-5">
+            <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight">
               <Utensils className="h-5 w-5 text-lime-600 dark:text-lime-400" /> Food &amp; lifestyle
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -394,8 +392,8 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
         )}
 
         {step === 4 && (
-          <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+          <div className="space-y-5">
+            <h2 className="flex items-center gap-2 text-xl font-bold tracking-tight">
               <ShieldCheck className="h-5 w-5 text-lime-600 dark:text-lime-400" /> Staying safe
             </h2>
             <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">

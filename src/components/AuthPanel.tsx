@@ -66,7 +66,7 @@ export function AuthPanel() {
       <section className={cardClass} aria-label="Account login">
         <div className="flex items-center gap-2">
           <LogIn className="h-5 w-5 text-blue-500" />
-          <h3 className="text-base font-bold">Account &amp; Sync — Coming Soon</h3>
+          <h3 className="text-lg font-bold">Account — Coming Soon</h3>
         </div>
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
           You are using Gym Mate Pro in <strong>guest mode</strong>. Everything works, and
@@ -151,7 +151,7 @@ export function AuthPanel() {
     <section className={cardClass} aria-label="Account login">
       <div className="flex items-center gap-2">
         <LogIn className="h-5 w-5 text-blue-500" />
-        <h3 className="text-base font-bold">Account &amp; Sync</h3>
+        <h3 className="text-lg font-bold">Account &amp; Sync</h3>
       </div>
 
       {session ? (
@@ -218,7 +218,7 @@ export function AuthPanel() {
           >
             {busy === "google" ? "Redirecting…" : "Continue with Google"}
           </button>
-          <p className="mt-3 text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
             No password to remember. We only use your email to sign you in and sync your
             data — no ads, no selling your data.
           </p>

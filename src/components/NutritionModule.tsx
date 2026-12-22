@@ -165,9 +165,9 @@ export function NutritionModule({
       <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-xl font-bold">Personal Nutrition Coach</h2>
+            <h2 className="text-2xl font-bold">Nutrition</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              BMR: {targets.bmr} kcal • TDEE: {targets.tdee} kcal • Protein {targets.proteinPerKg}g/kg • {targets.note}
+              Protein {targets.proteinPerKg}g/kg
             </p>
           </div>
           <span className="rounded-full bg-lime-500/15 px-3 py-1 text-xs font-semibold text-lime-500">
@@ -178,25 +178,25 @@ export function NutritionModule({
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Calories</p>
-            <p className="text-lg font-bold">
+            <p className="text-2xl font-extrabold">
               <CountUp value={totals.calories} /> <span className="text-xs font-normal text-slate-400">/ {targets.targetCalories}</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Protein</p>
-            <p className="text-lg font-bold text-blue-500">
+            <p className="text-2xl font-extrabold text-blue-500">
               <CountUp value={totals.protein} />g <span className="text-xs font-normal text-slate-400">/ {targets.proteinG}g</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Carbs</p>
-            <p className="text-lg font-bold text-lime-500">
+            <p className="text-2xl font-extrabold text-lime-500">
               <CountUp value={totals.carbs} />g <span className="text-xs font-normal text-slate-400">/ {targets.carbsG}g</span>
             </p>
           </div>
           <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
             <p className="text-xs text-slate-500">Fat</p>
-            <p className="text-lg font-bold">
+            <p className="text-2xl font-extrabold">
               <CountUp value={totals.fat} />g <span className="text-xs font-normal text-slate-400">/ {targets.fatG}g</span>
             </p>
           </div>
@@ -241,7 +241,7 @@ export function NutritionModule({
             <span>
               Hydration: <strong>{(waterMl / 1000).toFixed(2)}L</strong> / {targets.waterLiters}L
               <span className="block text-xs font-normal text-slate-400">
-                Total fluids for the day (water, chai, milk, dal all count). Add ~500 ml on training days and in summer heat; thirst and pale-yellow urine are good guides.
+                Water, chai, milk, dal — all count.
               </span>
             </span>
           </div>
@@ -266,11 +266,11 @@ export function NutritionModule({
 
       {proteinGap >= 10 && (
         <div className="rounded-3xl border border-blue-500/30 bg-blue-500/5 p-6">
-          <h3 className="text-base font-bold">
+          <h3 className="text-lg font-bold">
             {Math.round(totals.protein)}g of {targets.proteinG}g protein so far — {proteinGap}g to go
           </h3>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            No need to hit it exactly; landing within ~10g is fine. Pick one option that fits your remaining calories, or split the gap across your next meals (aim 25-40g protein per meal):
+            Pick one:
           </p>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2">
             {proteinGapOptions.map((opt) => (
@@ -284,7 +284,7 @@ export function NutritionModule({
           </ul>
           {(profile.dietType === "vegetarian" || profile.dietType === "vegan") && (
             <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-              Vegetarian tip: dal + roti/rice together, and soya chunks a few times a week, cover your amino acids without any supplement. Whey is a convenience, never a requirement.
+              Dal + roti/rice, soya a few times a week. No supplement needed.
             </p>
           )}
         </div>
@@ -294,8 +294,8 @@ export function NutritionModule({
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 text-base font-bold">
-              <Utensils className="h-4 w-4 text-lime-500" /> Verified Food Database
+            <h3 className="flex items-center gap-2 text-lg font-bold">
+              <Utensils className="h-4 w-4 text-lime-500" /> Add food
             </h3>
             <button
               type="button"
@@ -371,10 +371,10 @@ export function NutritionModule({
                   >
                     <div>
                       <p className="text-sm font-semibold">{food.name}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
                         {food.servingSize} • {food.calories} kcal • P: {food.proteinG}g • C: {food.carbsG}g • F: {food.fatG}g
                       </p>
-                      <span className="text-[10px] text-lime-500">{food.source}</span>
+                      <span className="text-xs text-lime-500">{food.source}</span>
                     </div>
                     <button
                       type="button"
@@ -393,10 +393,10 @@ export function NutritionModule({
 
         {/* Today's Food Log */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="mb-4 text-base font-bold">Today&apos;s Meal Log</h3>
+          <h3 className="mb-4 text-lg font-bold">Today&apos;s Meal Log</h3>
           {todayLogs.length === 0 ? (
             <p className="text-sm text-slate-500 dark:text-slate-400">
-              No meals logged today. Tap + on any food to add it to your daily log.
+              No meals yet. Tap + to add.
             </p>
           ) : (
             <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
@@ -406,7 +406,7 @@ export function NutritionModule({
                   className="flex items-center justify-between rounded-xl bg-slate-100/70 p-3 dark:bg-slate-800/60"
                 >
                   <div>
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-blue-500">
                       {entry.mealSlot.replace("_", " ")}
                     </span>
                     <p className="text-sm font-semibold">{entry.food.name}</p>
@@ -429,9 +429,12 @@ export function NutritionModule({
         </div>
       </div>
 
-      <p className="text-[11px] leading-relaxed text-slate-400">
+      <details className="text-sm text-slate-400">
+        <summary className="cursor-pointer font-semibold">How targets work</summary>
+        <p className="mt-2 leading-relaxed">
         Targets are estimates for healthy adults (Mifflin-St Jeor BMR × activity level, with a capped deficit/surplus and a minimum-calorie floor — no crash diets). They are general fitness guidance, not medical or dietetic advice. If you are under 18, pregnant or breastfeeding, or have diabetes, kidney, thyroid, heart or eating-disorder history, please set your targets with a doctor or registered dietitian. Food values are typical portions; home recipes vary.
-      </p>
+        </p>
+      </details>
     </div>
   );
 }
