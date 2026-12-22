@@ -152,7 +152,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
               </div>
               <h3 className="text-base font-bold">{ex.name}</h3>
               <p className="mt-1.5">
-                <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-red-400">
+                <span className="rounded-full bg-[var(--muscle-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--muscle-text)]">
                   {ex.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")}
                 </span>
               </p>

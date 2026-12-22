@@ -203,7 +203,18 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 /* Confetti (hand-written canvas, brand colours only)                  */
 /* ------------------------------------------------------------------ */
 
-const CONFETTI_COLOURS = ["#B8F135", "#FF5A3C", "#FFB03A", "#F4F6F3"];
+function confettiColours(): string[] {
+  if (typeof window === "undefined") return ["#B8F135", "#FF5A3C", "#FFB03A", "#F4F6F3"];
+  const styles = window.getComputedStyle(document.documentElement);
+  const read = (name: string, fallback: string) =>
+    styles.getPropertyValue(name).trim() || fallback;
+  return [
+    read("--accent", "#B8F135"),
+    read("--muscle-primary", "#FF5A3C"),
+    read("--muscle-secondary", "#FFB03A"),
+    "#F4F6F3",
+  ];
+}
 
 export function ConfettiBurst({ pieces = 90 }: { pieces?: number }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -222,6 +233,7 @@ export function ConfettiBurst({ pieces = 90 }: { pieces?: number }) {
     canvas.height = height * dpr;
     ctx.scale(dpr, dpr);
 
+    const colours = confettiColours();
     interface Piece {
       x: number; y: number; vx: number; vy: number;
       w: number; h: number; rot: number; vr: number; colour: string; circle: boolean;
@@ -238,7 +250,7 @@ export function ConfettiBurst({ pieces = 90 }: { pieces?: number }) {
         h: 3 + Math.random() * 5,
         rot: Math.random() * Math.PI,
         vr: (Math.random() - 0.5) * 0.3,
-        colour: CONFETTI_COLOURS[Math.floor(Math.random() * CONFETTI_COLOURS.length)],
+        colour: colours[Math.floor(Math.random() * colours.length)],
         circle: Math.random() < 0.3,
       };
     });
@@ -346,14 +358,14 @@ export function CelebrationModal({
           <svg viewBox="0 0 80 80" className="h-full w-full" aria-hidden="true">
             <circle
               cx="40" cy="40" r="35" fill="none"
-              stroke="#B8F135" strokeWidth="4" strokeLinecap="round"
+              stroke="var(--accent)" strokeWidth="4" strokeLinecap="round"
               strokeDasharray="220" strokeDashoffset="220"
               className="gmp-check-ring"
               transform="rotate(-90 40 40)"
             />
             <path
               d="M26 41 L36 51 L55 30" fill="none"
-              stroke="#B8F135" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
+              stroke="var(--accent)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"
               strokeDasharray="48" strokeDashoffset="48"
               className="gmp-check-tick"
             />
@@ -366,7 +378,7 @@ export function CelebrationModal({
         )}
 
         {typeof streakDays === "number" && streakDays > 0 && (
-          <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#FF5A3C]/15 px-3.5 py-1.5 text-sm font-bold text-[#FF5A3C]">
+          <p className="relative mt-3 inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--flame)_15%,transparent)] px-3.5 py-1.5 text-sm font-bold text-[var(--flame)]">
             <Flame className="gmp-flame h-4 w-4" />
             {streakDays}-day streak
           </p>

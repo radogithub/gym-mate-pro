@@ -6,6 +6,14 @@ import { PROFILE_UPDATED_EVENT, signOut } from "@/lib/auth";
 import { storage } from "@/lib/storage";
 import { AuthPanel } from "@/components/AuthPanel";
 import {
+  ACCENT_THEMES,
+  AccentThemeId,
+  applyAccentTheme,
+  getStoredAccentTheme,
+  isAccentThemeId,
+} from "@/lib/accentThemes";
+import { haptic } from "@/components/delight";
+import {
   DietRegion,
   DietType,
   EquipmentType,
@@ -24,6 +32,7 @@ import {
   LifeBuoy,
   Lock,
   Moon,
+  Palette,
   Save,
   Send,
   ShieldAlert,
@@ -210,6 +219,18 @@ export function ProfileModule({
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [accentTheme, setAccentTheme] = useState<AccentThemeId>("volt");
+
+  useEffect(() => {
+    const currentAccent = document.documentElement.dataset.accent;
+    setAccentTheme(isAccentThemeId(currentAccent) ? currentAccent : getStoredAccentTheme());
+  }, []);
+
+  const handleAccentTheme = (next: AccentThemeId) => {
+    setAccentTheme(next);
+    applyAccentTheme(next);
+    haptic(10);
+  };
 
   // Pro interest (local-only until accounts launch)
   const [proEmail, setProEmail] = useState("");
@@ -346,6 +367,87 @@ export function ProfileModule({
           </button>
         </div>
       </div>
+
+      {/* App colour themes */}
+      <section className={cardClass} aria-label="App colour">
+        <div className="flex items-start gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+            <Palette className="h-5 w-5" />
+          </span>
+          <div>
+            <h3 className="text-base font-bold">App colour</h3>
+            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              Pick a colour and the whole app changes instantly. Your choice is saved on
+              this device and works in dark and light mode.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:grid-cols-4" role="radiogroup" aria-label="App colour themes">
+          {ACCENT_THEMES.map((option) => {
+            const selected = accentTheme === option.id;
+            return (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={`${option.name} app colour`}
+                onClick={() => handleAccentTheme(option.id)}
+                className={`relative min-h-[104px] rounded-2xl border p-3 text-left transition-all duration-200 ${
+                  selected
+                    ? "border-transparent bg-[var(--bg-elevated)] shadow-[0_0_0_2px_var(--accent)]"
+                    : "border-slate-200 bg-slate-50 hover:-translate-y-0.5 dark:border-slate-800 dark:bg-slate-800/50"
+                }`}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`relative h-9 w-9 shrink-0 rounded-full border border-black/10 shadow-inner ${selected ? "gmp-pop" : ""}`}
+                    style={{ backgroundColor: option.swatch }}
+                  >
+                    <span
+                      className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white dark:border-slate-900"
+                      style={{ backgroundColor: option.secondarySwatch }}
+                    />
+                  </span>
+                  {selected && (
+                    <span
+                      aria-hidden="true"
+                      className="gmp-pop flex h-6 w-6 items-center justify-center rounded-full"
+                      style={{ backgroundColor: option.swatch, color: option.swatchInk }}
+                    >
+                      <Check className="h-4 w-4" strokeWidth={3} />
+                    </span>
+                  )}
+                </span>
+                <span className="mt-2 block text-[13px] font-extrabold leading-tight">
+                  {option.name}
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-tight text-slate-500 dark:text-slate-400">
+                  {option.description}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700"
+                >
+                  <span
+                    className="block h-full w-2/3 rounded-full transition-all duration-300"
+                    style={{ backgroundColor: option.swatch }}
+                  />
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="mt-3 text-xs text-slate-500 dark:text-slate-400" role="status">
+          Current colour:{" "}
+          <strong className="text-[var(--accent)]">
+            {ACCENT_THEMES.find((option) => option.id === accentTheme)?.name}
+          </strong>
+          . Muscle highlights automatically shift when needed so they stay easy to spot.
+        </p>
+      </section>
 
       {/* Editable profile & settings */}
       <section className={cardClass} aria-label="Edit profile and settings">
