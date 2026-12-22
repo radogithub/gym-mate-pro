@@ -577,8 +577,68 @@ export const EXERCISES: Exercise[] = [
     progression: "Add hamstring straighten at the end",
     regression: "Drop back knee to the floor",
     motionType: "mobility"
-  }
+  },
+  {
+    id: "barbell-bench-press",
+    name: "Barbell Bench Press",
+    category: "strength",
+    difficulty: "intermediate",
+    primaryMuscles: ["chest"],
+    secondaryMuscles: ["triceps", "front_delts"],
+    equipment: ["barbell"],
+    startingPosition: "Lie on a flat bench, eyes under the bar, feet planted, grip slightly wider than shoulders.",
+    steps: [
+      "Unrack the bar and hold it over your chest with straight arms.",
+      "Lower the bar with control to mid-chest, elbows about 45-75 degrees from your torso.",
+      "Press the bar up and slightly back until arms are extended."
+    ],
+    posture: "Shoulder blades pinched into the bench, slight arch, glutes stay on the bench.",
+    breathing: "Inhale as you lower; exhale as you press.",
+    commonMistakes: ["Bouncing the bar off the chest", "Flaring elbows to 90 degrees", "Lifting hips off the bench"],
+    safetyInstructions: "Use a spotter or safety arms for heavy sets. Never use a thumbless grip.",
+    setsRepsGuidance: "3-4 sets of 5-10 reps.",
+    alternatives: ["dumbbell-bench-press", "push-up"],
+    progression: "Pause Bench Press",
+    regression: "Dumbbell Bench Press",
+    requiresSupervision: true,
+    motionType: "push"
+  },
+  {
+    id: "seated-cable-row",
+    name: "Seated Cable Row",
+    category: "hypertrophy",
+    difficulty: "beginner",
+    primaryMuscles: ["back", "lats"],
+    secondaryMuscles: ["biceps", "rear_delts", "traps"],
+    equipment: ["cables"],
+    startingPosition: "Sit tall facing the cable stack, feet braced, knees soft, handle held with straight arms.",
+    steps: [
+      "Pull the handle toward your lower ribs, driving elbows back.",
+      "Squeeze your shoulder blades together for a second.",
+      "Return slowly until arms are straight without rounding your back."
+    ],
+    posture: "Chest up, spine neutral, no rocking from the hips.",
+    breathing: "Exhale as you pull; inhale as you return.",
+    commonMistakes: ["Using momentum and leaning far back", "Shrugging shoulders to ears", "Rounding the lower back at the stretch"],
+    safetyInstructions: "Keep the load controlled; stop if you feel lower-back strain.",
+    setsRepsGuidance: "3 sets of 10-15 reps.",
+    alternatives: ["barbell-row", "dumbbell-row"],
+    progression: "Chest-Supported Row",
+    regression: "Resistance Band Row",
+    motionType: "pull"
+  },
 ];
+
+export const EQUIPMENT_LABELS: Record<string, string> = {
+  bodyweight: "Bodyweight",
+  dumbbells: "Dumbbells",
+  barbell: "Barbell",
+  machines: "Machines",
+  cables: "Cables",
+  resistance_bands: "Resistance Bands",
+  kettlebell: "Kettlebell",
+  pull_up_bar: "Pull-Up Bar",
+};
 
 export const MUSCLE_LABELS: Record<string, string> = {
   chest: "Chest",

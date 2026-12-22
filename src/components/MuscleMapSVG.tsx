@@ -44,7 +44,7 @@ export function MuscleMapSVG({
           onClick={() => setView("front")}
           className={`rounded-full px-4 py-1 text-xs font-semibold transition ${
             view === "front"
-              ? "bg-blue-600 text-white shadow"
+              ? "bg-blue-600 text-slate-950 shadow"
               : "text-slate-600 dark:text-slate-300"
           }`}
         >
@@ -55,7 +55,7 @@ export function MuscleMapSVG({
           onClick={() => setView("rear")}
           className={`rounded-full px-4 py-1 text-xs font-semibold transition ${
             view === "rear"
-              ? "bg-blue-600 text-white shadow"
+              ? "bg-blue-600 text-slate-950 shadow"
               : "text-slate-600 dark:text-slate-300"
           }`}
         >

@@ -89,12 +89,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
       <div className="w-full max-w-2xl rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl sm:p-8">
         <div className="mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-slate-950">
               <Dumbbell className="h-5 w-5" />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight">GYM MATE PRO</h1>
-              <p className="text-xs text-slate-400">Your AI Trainer. Your Nutrition Coach. Your Gym Buddy.</p>
+              <p className="text-xs text-slate-400">Your workout plan, form guide and nutrition coach.</p>
             </div>
           </div>
           <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-lime-400">
@@ -400,7 +400,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <button
               type="button"
               onClick={() => setStep((s) => s + 1)}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+              className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-blue-500"
             >
               Continue <ArrowRight className="h-4 w-4" />
             </button>
@@ -408,7 +408,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <button
               type="button"
               onClick={handleFinish}
-              className="flex items-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-lime-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg hover:opacity-95"
+              className="flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg hover:opacity-95"
             >
               <Sparkles className="h-4 w-4" /> Launch My Plan
             </button>

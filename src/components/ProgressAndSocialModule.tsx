@@ -141,7 +141,7 @@ export function ProgressModule({ profile, progress, workouts, onAddProgress }: P
           </div>
           <button
             type="submit"
-            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-slate-950 hover:bg-blue-500"
           >
             Save Check-In
           </button>
@@ -176,7 +176,7 @@ export function ChallengesModule({ profile, challenges, badges, workouts }: Chal
   return (
     <div className="space-y-6">
       {/* Shareable Social Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-blue-600 via-blue-700 to-slate-900 p-6 text-white shadow-xl">
+      <div className="rounded-3xl bg-gradient-to-br from-slate-800 via-slate-900 to-slate-950 p-6 text-white shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="rounded-full bg-lime-400/20 px-3 py-1 text-xs font-bold text-lime-300">

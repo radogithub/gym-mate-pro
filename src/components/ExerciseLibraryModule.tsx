@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
+import { EQUIPMENT_LABELS, EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
 import { Exercise, MuscleGroup } from "@/types";
 import { MuscleMapSVG } from "./MuscleMapSVG";
-import { ExerciseMotionDemo } from "./ExerciseMotionDemo";
+import { ExerciseAnimationPlayer } from "./ExerciseAnimationPlayer";
+import { getExerciseMedia } from "@/data/exerciseMedia";
 import { AlertTriangle, Check, Search, X } from "lucide-react";
 
 interface ExerciseLibraryModuleProps {
@@ -67,7 +68,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
           <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
           <input
             type="text"
-            placeholder="Search exercises (e.g. Squat, Push-Up, Row)..."
+            placeholder="Search exercises..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-xl border border-slate-300 bg-transparent py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none dark:border-slate-700"
@@ -98,6 +99,31 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
             className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-500/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
           >
             <div>
+              {getExerciseMedia(ex.id) ? (
+                <div className="group relative mb-3 overflow-hidden rounded-xl bg-[#d9f1fd]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={getExerciseMedia(ex.id)!.start}
+                    alt={`${ex.name} start position`}
+                    loading="lazy"
+                    className="aspect-[4/3] w-full object-contain"
+                  />
+                  {getExerciseMedia(ex.id)!.peak && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={getExerciseMedia(ex.id)!.peak}
+                      alt=""
+                      aria-hidden="true"
+                      loading="lazy"
+                      className="absolute inset-0 aspect-[4/3] w-full object-contain opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                    />
+                  )}
+                </div>
+              ) : (
+                <div className="mb-3 flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-lime-400">
+                  <span className="text-2xl font-black">{ex.name.slice(0, 1)}</span>
+                </div>
+              )}
               <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-blue-500">
                   {ex.difficulty}
@@ -107,14 +133,16 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
                 </span>
               </div>
               <h3 className="text-base font-bold">{ex.name}</h3>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Primary: {ex.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")}
+              <p className="mt-1.5">
+                <span className="rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-red-400">
+                  {ex.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")}
+                </span>
               </p>
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {ex.equipment.map((eq) => (
                 <span key={eq} className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {eq.replace("_", " ")}
+                  {EQUIPMENT_LABELS[eq] || eq.replace(/_/g, " ")}
                 </span>
               ))}
             </div>
@@ -123,7 +151,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
       </div>
 
       <p className="text-center text-[11px] text-slate-400">
-        Exercise taxonomy & coaching structure compatible with RepDB (repdb.co) Free Tier guidelines.
+        Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener noreferrer" className="underline">RepDB (repdb.co)</a>
       </p>
 
       {/* Exercise Detail Modal */}
@@ -156,7 +184,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
 
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <ExerciseMotionDemo exerciseId={activeExercise.id} motionType={activeExercise.motionType} name={activeExercise.name} />
+                <ExerciseAnimationPlayer exerciseId={activeExercise.id} motionType={activeExercise.motionType} name={activeExercise.name} primaryMusclesLabel={activeExercise.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")} />
                 <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                   <MuscleMapSVG
                     primaryMuscles={activeExercise.primaryMuscles}

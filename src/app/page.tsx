@@ -62,6 +62,14 @@ const DEFAULT_BADGES: AchievementBadge[] = [
   { id: "b-3", title: "7-Day Streak", description: "Train consistently for 7 days", icon: "flame", unlocked: false },
 ];
 
+const MOBILE_NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: "home", label: "Home", icon: Home },
+  { id: "workouts", label: "Plan", icon: Dumbbell },
+  { id: "library", label: "Exercises", icon: BookOpen },
+  { id: "nutrition", label: "Nutrition", icon: Utensils },
+  { id: "profile", label: "Profile", icon: User },
+];
+
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: "home", label: "Home", icon: Home },
   { id: "workouts", label: "My Workouts", icon: Dumbbell },
@@ -119,6 +127,9 @@ export default function GymMateProApp() {
   };
 
   const handleSaveWorkout = async (session: WorkoutSession) => {
+    // Integrity guard: a session with no logged sets earns no XP,
+    // streak, challenge progress or badges.
+    if (!session.totalSets || session.totalSets <= 0) return;
     const updatedWorkouts = [session, ...workouts];
     setWorkouts(updatedWorkouts);
     await storage.saveWorkouts(updatedWorkouts);
@@ -216,12 +227,12 @@ export default function GymMateProApp() {
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--border-color)] bg-[var(--bg-card)] p-4 lg:flex">
         <div className="mb-6 flex items-center gap-3 px-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-slate-950">
             <Dumbbell className="h-5 w-5" />
           </div>
           <div>
             <h1 className="text-base font-extrabold tracking-tight">GYM MATE PRO</h1>
-            <p className="text-[10px] text-slate-400">AI Trainer & Nutrition</p>
+            <p className="text-[10px] text-slate-400">Workout & Nutrition Coach</p>
           </div>
         </div>
 
@@ -236,7 +247,7 @@ export default function GymMateProApp() {
                 onClick={() => setActiveNav(item.id)}
                 className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                   active
-                    ? "bg-blue-600 text-white shadow-sm"
+                    ? "bg-blue-600 text-slate-950 shadow-sm"
                     : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800/70"
                 }`}
               >
@@ -342,7 +353,7 @@ export default function GymMateProApp() {
                     <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-blue-500">
                       Today&apos;s Exercise
                     </span>
-                    <h3 className="mt-2 text-lg font-bold">{profile.fitnessLevel} {profile.location} Session</h3>
+                    <h3 className="mt-2 text-lg font-bold capitalize">{profile.fitnessLevel} {profile.location} Session</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
                       {profile.workoutDurationMin} Minutes • Adaptive Split
                     </p>
@@ -363,7 +374,7 @@ export default function GymMateProApp() {
                 >
                   <div>
                     <p className="flex items-center gap-1.5 text-xs font-bold uppercase text-lime-500">
-                      <Sparkles className="h-4 w-4" /> Coach Gym Buddy
+                      <Sparkles className="h-4 w-4" /> Coach Tips
                     </p>
                     <h3 className="mt-1 text-base font-bold">Need form tips or motivation?</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -419,9 +430,9 @@ export default function GymMateProApp() {
         </div>
       </main>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-2 py-2 backdrop-blur lg:hidden">
-        {NAV_ITEMS.slice(0, 5).map((item) => {
+      {/* Mobile Bottom Navigation: 5 tabs, full labels, no truncation */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-1 py-1.5 backdrop-blur lg:hidden">
+        {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = activeNav === item.id;
           return (
@@ -429,25 +440,16 @@ export default function GymMateProApp() {
               key={item.id}
               type="button"
               onClick={() => setActiveNav(item.id)}
-              className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${
-                active ? "text-blue-500" : "text-slate-400"
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold ${
+                active ? "text-lime-400" : "text-slate-400"
               }`}
             >
-              <Icon className="h-4 w-4" />
-              <span>{item.label.split(" ")[0]}</span>
+              <Icon className="h-5 w-5" />
+              <span className="whitespace-nowrap">{item.label}</span>
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => setActiveNav(activeNav === "buddy" ? "profile" : "buddy")}
-          className={`flex flex-col items-center gap-0.5 rounded-lg px-2 py-1 text-[10px] font-medium ${
-            activeNav === "buddy" || activeNav === "profile" ? "text-lime-500" : "text-slate-400"
-          }`}
-        >
-          <Bot className="h-4 w-4" />
-          <span>More</span>
-        </button>
       </nav>
     </div>
   );
