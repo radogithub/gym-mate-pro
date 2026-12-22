@@ -1,0 +1,471 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
+import { generateRecommendedWorkout } from "@/lib/fitnessEngine";
+import { UserProfile, WorkoutSession } from "@/types";
+import { ExerciseMotionDemo } from "./ExerciseMotionDemo";
+import {
+  CheckCircle2,
+  Clock,
+  Dumbbell,
+  Flame,
+  Pause,
+  Play,
+  RefreshCw,
+  SkipForward,
+  Trophy,
+} from "lucide-react";
+
+interface WorkoutModuleProps {
+  profile: UserProfile;
+  history: WorkoutSession[];
+  onSaveWorkout: (session: WorkoutSession) => void;
+}
+
+export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModuleProps) {
+  const [split, setSplit] = useState<string>("Auto");
+  const [activeSession, setActiveSession] = useState<WorkoutSession | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [restSec, setRestSec] = useState(0);
+  const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
+
+  useEffect(() => {
+    if (!activeSession || !isRunning) return;
+    const timer = setInterval(() => {
+      setElapsedSec((s) => s + 1);
+      setRestSec((r) => (r > 0 ? r - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [activeSession, isRunning]);
+
+  const startNewWorkout = (customSplit?: string) => {
+    const chosen = customSplit && customSplit !== "Auto" ? customSplit : undefined;
+    const plan = generateRecommendedWorkout(profile, chosen, history);
+    setActiveSession(plan);
+    setSummarySession(null);
+    setElapsedSec(0);
+    setRestSec(0);
+    setIsRunning(true);
+  };
+
+  const toggleSetComplete = (exIndex: number, setIndex: number) => {
+    if (!activeSession) return;
+    const updated = { ...activeSession };
+    const ex = { ...updated.exercises[exIndex] };
+    const logs = [...ex.logs];
+    const targetLog = { ...logs[setIndex] };
+    targetLog.completed = !targetLog.completed;
+    if (targetLog.completed && targetLog.repsCompleted === 0) {
+      targetLog.repsCompleted = 10;
+    }
+    logs[setIndex] = targetLog;
+    ex.logs = logs;
+    updated.exercises = [...updated.exercises];
+    updated.exercises[exIndex] = ex;
+    setActiveSession(updated);
+
+    if (targetLog.completed) {
+      setRestSec(ex.restSeconds);
+    }
+  };
+
+  const updateSetField = (exIndex: number, setIndex: number, field: "weightKg" | "repsCompleted", value: number) => {
+    if (!activeSession) return;
+    const updated = { ...activeSession };
+    const ex = { ...updated.exercises[exIndex] };
+    const logs = [...ex.logs];
+    logs[setIndex] = { ...logs[setIndex], [field]: Math.max(0, value) };
+    ex.logs = logs;
+    updated.exercises = [...updated.exercises];
+    updated.exercises[exIndex] = ex;
+    setActiveSession(updated);
+  };
+
+  const skipExercise = (exIndex: number) => {
+    if (!activeSession) return;
+    const updated = { ...activeSession };
+    updated.exercises = [...updated.exercises];
+    updated.exercises[exIndex] = { ...updated.exercises[exIndex], skipped: true };
+    setActiveSession(updated);
+  };
+
+  const replaceExercise = (exIndex: number) => {
+    if (!activeSession) return;
+    const currentId = activeSession.exercises[exIndex].exerciseId;
+    const currentEx = EXERCISES.find((e) => e.id === currentId);
+    const alt = EXERCISES.find(
+      (e) =>
+        e.id !== currentId &&
+        !activeSession.exercises.some((item) => item.exerciseId === e.id) &&
+        (currentEx ? e.primaryMuscles.some((m) => e.primaryMuscles.includes(m)) : true)
+    ) || EXERCISES.find((e) => e.id !== currentId);
+
+    if (!alt) return;
+    const updated = { ...activeSession };
+    updated.exercises = [...updated.exercises];
+    updated.exercises[exIndex] = {
+      ...updated.exercises[exIndex],
+      exerciseId: alt.id,
+      skipped: false,
+    };
+    setActiveSession(updated);
+  };
+
+  const finishWorkout = () => {
+    if (!activeSession) return;
+    let totalSets = 0;
+    let totalVolumeKg = 0;
+    const prsAchieved: string[] = [];
+
+    activeSession.exercises.forEach((item) => {
+      if (item.skipped) return;
+      const exName = EXERCISES.find((e) => e.id === item.exerciseId)?.name || item.exerciseId;
+      let maxWeightThisSession = 0;
+      item.logs.forEach((l) => {
+        if (l.completed) {
+          totalSets += 1;
+          totalVolumeKg += l.weightKg * l.repsCompleted;
+          if (l.weightKg > maxWeightThisSession) maxWeightThisSession = l.weightKg;
+        }
+      });
+      if (maxWeightThisSession > 0) {
+        const prevMax = Math.max(
+          0,
+          ...history.flatMap((h) =>
+            h.exercises
+              .filter((e) => e.exerciseId === item.exerciseId)
+              .flatMap((e) => e.logs.map((l) => l.weightKg))
+          )
+        );
+        if (maxWeightThisSession > prevMax) {
+          prsAchieved.push(`${exName}: ${maxWeightThisSession} kg`);
+        }
+      }
+    });
+
+    const completedSession: WorkoutSession = {
+      ...activeSession,
+      durationSeconds: elapsedSec,
+      totalSets,
+      totalVolumeKg,
+      prsAchieved,
+      completed: true,
+    };
+
+    onSaveWorkout(completedSession);
+    setSummarySession(completedSession);
+    setActiveSession(null);
+    setIsRunning(false);
+  };
+
+  const formatTime = (sec: number) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
+
+  if (summarySession) {
+    return (
+      <div className="space-y-6">
+        <div className="rounded-3xl border border-lime-500/30 bg-gradient-to-br from-blue-600/15 to-lime-500/15 p-6">
+          <div className="flex items-center gap-3">
+            <Trophy className="h-8 w-8 text-lime-400" />
+            <div>
+              <h2 className="text-2xl font-bold">Workout Complete!</h2>
+              <p className="text-sm text-slate-500 dark:text-slate-400">{summarySession.name}</p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+            <div className="rounded-2xl bg-white/70 p-4 dark:bg-slate-900/70">
+              <p className="text-xs text-slate-500">Duration</p>
+              <p className="text-xl font-bold">{formatTime(summarySession.durationSeconds)}</p>
+            </div>
+            <div className="rounded-2xl bg-white/70 p-4 dark:bg-slate-900/70">
+              <p className="text-xs text-slate-500">Total Sets</p>
+              <p className="text-xl font-bold">{summarySession.totalSets}</p>
+            </div>
+            <div className="rounded-2xl bg-white/70 p-4 dark:bg-slate-900/70">
+              <p className="text-xs text-slate-500">Volume</p>
+              <p className="text-xl font-bold">{summarySession.totalVolumeKg} kg</p>
+            </div>
+            <div className="rounded-2xl bg-white/70 p-4 dark:bg-slate-900/70">
+              <p className="text-xs text-slate-500">Personal Records</p>
+              <p className="text-xl font-bold text-lime-500">{summarySession.prsAchieved.length}</p>
+            </div>
+          </div>
+
+          {summarySession.prsAchieved.length > 0 && (
+            <div className="mt-4 rounded-xl bg-lime-500/10 p-3 text-sm text-lime-400">
+              <strong>New PRs:</strong> {summarySession.prsAchieved.join(" • ")}
+            </div>
+          )}
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {summarySession.musclesTrained.map((m) => (
+              <span key={m} className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-medium text-blue-400">
+                {MUSCLE_LABELS[m] || m}
+              </span>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSummarySession(null)}
+            className="mt-6 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+          >
+            Back to My Workouts
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (activeSession) {
+    return (
+      <div className="space-y-5">
+        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+          <div>
+            <h2 className="text-lg font-bold">{activeSession.name}</h2>
+            <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400">
+              <span className="flex items-center gap-1 font-mono text-sm font-semibold text-blue-500">
+                <Clock className="h-4 w-4" /> {formatTime(elapsedSec)}
+              </span>
+              {restSec > 0 && (
+                <span className="rounded-full bg-lime-500/20 px-2.5 py-0.5 font-mono font-semibold text-lime-500">
+                  Rest: {formatTime(restSec)}
+                </span>
+              )}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsRunning((r) => !r)}
+              className="flex items-center gap-1.5 rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold dark:border-slate-700"
+            >
+              {isRunning ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              {isRunning ? "Pause" : "Resume"}
+            </button>
+            <button
+              type="button"
+              onClick={finishWorkout}
+              className="rounded-xl bg-lime-500 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-lime-400"
+            >
+              Finish Workout
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-4">
+          {activeSession.exercises.map((item, exIndex) => {
+            const ex = EXERCISES.find((e) => e.id === item.exerciseId);
+            if (!ex) return null;
+            if (item.skipped) {
+              return (
+                <div key={item.exerciseId} className="rounded-2xl border border-dashed border-slate-300 p-4 text-xs text-slate-500 dark:border-slate-800">
+                  Skipped: {ex.name}
+                </div>
+              );
+            }
+
+            return (
+              <div key={item.exerciseId} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+                <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="text-base font-bold">{ex.name}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Target: {item.sets} sets × {item.targetReps} reps • Rest {item.restSeconds}s
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => replaceExercise(exIndex)}
+                      className="flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" /> Replace
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => skipExercise(exIndex)}
+                      className="flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
+                    >
+                      <SkipForward className="h-3.5 w-3.5" /> Skip
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mb-4">
+                  <ExerciseMotionDemo exerciseId={ex.id} motionType={ex.motionType} name={ex.name} />
+                </div>
+
+                <div className="space-y-2">
+                  {item.logs.map((log, setIndex) => (
+                    <div
+                      key={log.setNumber}
+                      className={`grid grid-cols-12 items-center gap-2 rounded-xl p-2 text-xs ${
+                        log.completed
+                          ? "bg-lime-500/10 text-lime-600 dark:text-lime-400"
+                          : "bg-slate-100/80 dark:bg-slate-800/60"
+                      }`}
+                    >
+                      <span className="col-span-2 font-semibold">Set {log.setNumber}</span>
+                      <div className="col-span-4 flex items-center gap-1">
+                        <input
+                          type="number"
+                          value={log.weightKg}
+                          onChange={(e) => updateSetField(exIndex, setIndex, "weightKg", Number(e.target.value))}
+                          className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
+                        />
+                        <span>kg</span>
+                      </div>
+                      <div className="col-span-4 flex items-center gap-1">
+                        <input
+                          type="number"
+                          value={log.repsCompleted}
+                          onChange={(e) => updateSetField(exIndex, setIndex, "repsCompleted", Number(e.target.value))}
+                          className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
+                        />
+                        <span>reps</span>
+                      </div>
+                      <div className="col-span-2 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => toggleSetComplete(exIndex, setIndex)}
+                          className={`rounded-lg p-1.5 transition ${
+                            log.completed ? "bg-lime-500 text-slate-950" : "bg-slate-200 dark:bg-slate-700"
+                          }`}
+                          aria-label="Complete set"
+                        >
+                          <CheckCircle2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  }
+
+  const PROGRAM_CATEGORIES = [
+    {
+      category: "Strength & Hypertrophy Splits",
+      programs: [
+        { id: "Full Body", title: "Full Body Foundation", desc: "Balanced compound lifts for total-body strength.", duration: "45 min", level: "All Levels" },
+        { id: "Upper / Lower", title: "Upper / Lower Split", desc: "4-day classic split for strength & muscle.", duration: "50 min", level: "Intermediate" },
+        { id: "Push", title: "Push Day (Chest, Shoulders, Triceps)", desc: "Focused pressing hypertrophy & overhead power.", duration: "45 min", level: "All Levels" },
+        { id: "Pull", title: "Pull Day (Back, Lats, Biceps)", desc: "Vertical & horizontal pulls for a wide, strong back.", duration: "45 min", level: "All Levels" },
+        { id: "Legs", title: "Leg Day (Quads, Hamstrings, Glutes)", desc: "Squat & hinge patterns for lower-body power.", duration: "50 min", level: "All Levels" },
+      ],
+    },
+    {
+      category: "Home, Fat Loss & Mobility",
+      programs: [
+        { id: "Home Bodyweight", title: "Home Bodyweight Burn", desc: "Zero-equipment strength & conditioning anywhere.", duration: "30 min", level: "Beginner+" },
+        { id: "Fat Loss", title: "Metabolic Fat-Loss Circuit", desc: "High-output compound movements to maximize calorie burn.", duration: "35 min", level: "All Levels" },
+        { id: "Mobility", title: "Mobility & Active Recovery", desc: "Joint health, hip/thoracic mobility & core stability.", duration: "20 min", level: "All Levels" },
+      ],
+    },
+  ];
+
+  return (
+    <div className="space-y-6">
+      {/* AI Recommended Quick Start */}
+      <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-br from-blue-600/15 to-lime-500/10 p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="rounded-full bg-blue-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-400">
+              AI Recommended Today
+            </span>
+            <h2 className="mt-2 text-xl font-bold">Personalized {profile.fitnessLevel} Session</h2>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              Adapted to your {profile.workoutDurationMin} min • {profile.location} • {profile.availableEquipment.length} equipment types
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => startNewWorkout("Auto")}
+            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-blue-500"
+          >
+            <Play className="h-4 w-4" /> Start Recommended
+          </button>
+        </div>
+      </div>
+
+      {/* Organized Program Categories */}
+      {PROGRAM_CATEGORIES.map((group) => (
+        <div key={group.category} className="space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">{group.category}</h3>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {group.programs.map((prog) => (
+              <div
+                key={prog.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-500/50 dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div>
+                  <div className="mb-2 flex items-center justify-between text-[11px] font-semibold">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                      {prog.level}
+                    </span>
+                    <span className="text-lime-500">{prog.duration}</span>
+                  </div>
+                  <h4 className="text-base font-bold">{prog.title}</h4>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{prog.desc}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => startNewWorkout(prog.id)}
+                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600/15 py-2 text-xs font-bold text-blue-500 transition hover:bg-blue-600 hover:text-white"
+                >
+                  <Play className="h-3.5 w-3.5" /> Start Program
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <h3 className="mb-4 flex items-center gap-2 text-base font-bold">
+          <Flame className="h-5 w-5 text-lime-500" /> Recent Completed Workouts
+        </h3>
+        {history.length === 0 ? (
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            No workouts logged yet. Hit &ldquo;Start Workout&rdquo; above to log your first session!
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {history.slice(0, 5).map((h) => (
+              <div
+                key={h.id}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 p-4 dark:border-slate-800"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-500">
+                    <Dumbbell className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-semibold">{h.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {h.date} • {h.totalSets} sets • {h.totalVolumeKg} kg volume
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-lime-500/15 px-3 py-1 text-xs font-semibold text-lime-500">
+                  {formatTime(h.durationSeconds)}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

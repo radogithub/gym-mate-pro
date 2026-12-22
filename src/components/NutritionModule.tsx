@@ -1,0 +1,309 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { FOODS } from "@/data/foods";
+import { calculateNutritionTargets } from "@/lib/fitnessEngine";
+import { FoodItem, LoggedFoodEntry, MealSlot, UserProfile } from "@/types";
+import { Droplets, Plus, Search, Trash2, Utensils } from "lucide-react";
+
+interface NutritionModuleProps {
+  profile: UserProfile;
+  foodLogs: LoggedFoodEntry[];
+  waterMl: number;
+  onAddFood: (entry: LoggedFoodEntry) => void;
+  onRemoveFood: (id: string) => void;
+  onAddWater: (ml: number) => void;
+}
+
+const MEAL_SLOTS: { id: MealSlot; label: string }[] = [
+  { id: "breakfast", label: "Breakfast" },
+  { id: "lunch", label: "Lunch" },
+  { id: "evening_snack", label: "Evening Snack" },
+  { id: "dinner", label: "Dinner" },
+  { id: "pre_workout", label: "Pre-Workout" },
+  { id: "post_workout", label: "Post-Workout" },
+];
+
+export function NutritionModule({
+  profile,
+  foodLogs,
+  waterMl,
+  onAddFood,
+  onRemoveFood,
+  onAddWater,
+}: NutritionModuleProps) {
+  const targets = useMemo(() => calculateNutritionTargets(profile), [profile]);
+  const today = new Date().toISOString().split("T")[0];
+  const todayLogs = useMemo(() => foodLogs.filter((l) => l.date === today), [foodLogs, today]);
+
+  const [search, setSearch] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState<MealSlot>("breakfast");
+  const [showCustom, setShowCustom] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customCal, setCustomCal] = useState(200);
+  const [customPro, setCustomPro] = useState(10);
+  const [customCarb, setCustomCarb] = useState(25);
+  const [customFat, setCustomFat] = useState(6);
+
+  const totals = useMemo(() => {
+    return todayLogs.reduce(
+      (acc, item) => ({
+        calories: acc.calories + item.food.calories * item.servings,
+        protein: acc.protein + item.food.proteinG * item.servings,
+        carbs: acc.carbs + item.food.carbsG * item.servings,
+        fat: acc.fat + item.food.fatG * item.servings,
+      }),
+      { calories: 0, protein: 0, carbs: 0, fat: 0 }
+    );
+  }, [todayLogs]);
+
+  const filteredFoods = useMemo(() => {
+    return FOODS.filter((f) => {
+      const matchesDiet = f.dietTypes.includes(profile.dietType);
+      const matchesSearch = f.name.toLowerCase().includes(search.toLowerCase());
+      return matchesDiet && matchesSearch;
+    });
+  }, [profile.dietType, search]);
+
+  const handleLogFood = (food: FoodItem) => {
+    onAddFood({
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      date: today,
+      mealSlot: selectedSlot,
+      food,
+      servings: 1,
+    });
+  };
+
+  const handleAddCustom = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customName.trim()) return;
+    const customFood: FoodItem = {
+      id: `custom-${Date.now()}`,
+      name: customName.trim(),
+      region: "indian",
+      dietTypes: [profile.dietType],
+      servingSize: "1 serving",
+      calories: customCal,
+      proteinG: customPro,
+      carbsG: customCarb,
+      fatG: customFat,
+      fiberG: 0,
+      source: "User Custom",
+      isVerified: false,
+    };
+    handleLogFood(customFood);
+    setCustomName("");
+    setShowCustom(false);
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Macro & Energy Summary */}
+      <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-xl font-bold">Personal Nutrition Coach</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              BMR: {targets.bmr} kcal • TDEE: {targets.tdee} kcal • {targets.note}
+            </p>
+          </div>
+          <span className="rounded-full bg-lime-500/15 px-3 py-1 text-xs font-semibold text-lime-500">
+            Target: {targets.targetCalories} kcal/day
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
+            <p className="text-xs text-slate-500">Calories</p>
+            <p className="text-lg font-bold">
+              {Math.round(totals.calories)} <span className="text-xs font-normal text-slate-400">/ {targets.targetCalories}</span>
+            </p>
+          </div>
+          <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
+            <p className="text-xs text-slate-500">Protein</p>
+            <p className="text-lg font-bold text-blue-500">
+              {Math.round(totals.protein)}g <span className="text-xs font-normal text-slate-400">/ {targets.proteinG}g</span>
+            </p>
+          </div>
+          <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
+            <p className="text-xs text-slate-500">Carbs</p>
+            <p className="text-lg font-bold text-lime-500">
+              {Math.round(totals.carbs)}g <span className="text-xs font-normal text-slate-400">/ {targets.carbsG}g</span>
+            </p>
+          </div>
+          <div className="rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/70">
+            <p className="text-xs text-slate-500">Fat</p>
+            <p className="text-lg font-bold">
+              {Math.round(totals.fat)}g <span className="text-xs font-normal text-slate-400">/ {targets.fatG}g</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Hydration */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-500/20 bg-blue-500/5 p-3">
+          <div className="flex items-center gap-2 text-sm">
+            <Droplets className="h-5 w-5 text-blue-500" />
+            <span>
+              Hydration: <strong>{(waterMl / 1000).toFixed(2)}L</strong> / {targets.waterLiters}L
+            </span>
+          </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => onAddWater(250)}
+              className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
+            >
+              +250 ml
+            </button>
+            <button
+              type="button"
+              onClick={() => onAddWater(500)}
+              className="rounded-lg bg-blue-600/20 px-3 py-1 text-xs font-semibold text-blue-500 hover:bg-blue-600/30"
+            >
+              +500 ml
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Food Search & Logger */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <h3 className="flex items-center gap-2 text-base font-bold">
+              <Utensils className="h-4 w-4 text-lime-500" /> Verified Food Database
+            </h3>
+            <button
+              type="button"
+              onClick={() => setShowCustom((s) => !s)}
+              className="text-xs font-semibold text-blue-500 hover:underline"
+            >
+              {showCustom ? "Cancel Custom" : "+ Custom Food"}
+            </button>
+          </div>
+
+          {showCustom ? (
+            <form onSubmit={handleAddCustom} className="space-y-3 rounded-2xl bg-slate-100/80 p-4 dark:bg-slate-800/60">
+              <input
+                type="text"
+                placeholder="Food name (e.g. Homemade Poha)"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                required
+              />
+              <div className="grid grid-cols-4 gap-2 text-xs">
+                <div>
+                  <label className="text-slate-400">Kcal</label>
+                  <input type="number" value={customCal} onChange={(e) => setCustomCal(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900" />
+                </div>
+                <div>
+                  <label className="text-slate-400">Protein (g)</label>
+                  <input type="number" value={customPro} onChange={(e) => setCustomPro(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900" />
+                </div>
+                <div>
+                  <label className="text-slate-400">Carbs (g)</label>
+                  <input type="number" value={customCarb} onChange={(e) => setCustomCarb(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900" />
+                </div>
+                <div>
+                  <label className="text-slate-400">Fat (g)</label>
+                  <input type="number" value={customFat} onChange={(e) => setCustomFat(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900" />
+                </div>
+              </div>
+              <button type="submit" className="w-full rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white">
+                Log Custom Food (Estimated)
+              </button>
+            </form>
+          ) : (
+            <>
+              <div className="mb-3 flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    placeholder="Search Idli, Paneer, Oats, Chicken..."
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-transparent py-2 pl-9 pr-3 text-sm dark:border-slate-700"
+                  />
+                </div>
+                <select
+                  value={selectedSlot}
+                  onChange={(e) => setSelectedSlot(e.target.value as MealSlot)}
+                  className="rounded-xl border border-slate-300 bg-transparent px-2 py-2 text-xs dark:border-slate-700"
+                >
+                  {MEAL_SLOTS.map((s) => (
+                    <option key={s.id} value={s.id}>{s.label}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                {filteredFoods.map((food) => (
+                  <div
+                    key={food.id}
+                    className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold">{food.name}</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {food.servingSize} • {food.calories} kcal • P: {food.proteinG}g • C: {food.carbsG}g • F: {food.fatG}g
+                      </p>
+                      <span className="text-[10px] text-lime-500">{food.source}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleLogFood(food)}
+                      className="rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-500"
+                      aria-label={`Add ${food.name}`}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Today's Food Log */}
+        <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <h3 className="mb-4 text-base font-bold">Today&apos;s Meal Log</h3>
+          {todayLogs.length === 0 ? (
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No meals logged today. Tap + on any food to add it to your daily log.
+            </p>
+          ) : (
+            <div className="max-h-80 space-y-2 overflow-y-auto pr-1">
+              {todayLogs.map((entry) => (
+                <div
+                  key={entry.id}
+                  className="flex items-center justify-between rounded-xl bg-slate-100/70 p-3 dark:bg-slate-800/60"
+                >
+                  <div>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-500">
+                      {entry.mealSlot.replace("_", " ")}
+                    </span>
+                    <p className="text-sm font-semibold">{entry.food.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {entry.food.calories} kcal • {entry.food.proteinG}g protein
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemoveFood(entry.id)}
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-red-500/10 hover:text-red-500"
+                    aria-label="Remove food"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

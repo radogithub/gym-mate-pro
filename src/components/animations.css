@@ -1,0 +1,81 @@
+/* World-class workout exercise animations */
+
+/* Bench press animation - controlled bar path */
+@keyframes bench-press {
+  0%, 100% { transform: translateY(0); }
+  40%, 60% { transform: translateY(-25px); }
+}
+
+.animate-bench-press {
+  animation: bench-press 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Push-up animation - full range of motion */
+@keyframes push-up {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  45%, 55% { transform: translateY(-13px) rotate(-3deg); }
+}
+
+.animate-push-up {
+  animation: push-up 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Pull-up animation - full body pull */
+@keyframes pull-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.animate-pull-up {
+  animation: pull-up 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Squat animation - deep squat pattern */
+@keyframes squat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.animate-squat {
+  animation: squat 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Hinge animation - RDL / row pattern */
+@keyframes hinge {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-15deg); }
+}
+
+.animate-hinge {
+  animation: hinge 2.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+/* Curl animation - bicep contraction */
+@keyframes curl {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-25deg); }
+}
+
+.animate-curl {
+  animation: curl 2.2s ease-in-out infinite;
+}
+
+/* Lateral raise animation */
+@keyframes lateral {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); }
+}
+
+.animate-lateral {
+  animation: lateral 2.2s ease-in-out infinite;
+}
+
+/* Form timing bounce */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+  50% { transform: translateY(-6px) scale(1.2); opacity: 1; }
+}
+
+.animate-bounce {
+  animation: bounce 2s ease-in-out infinite;
+}

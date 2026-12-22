@@ -1,0 +1,40 @@
+{
+  "name": "Gym Mate Pro",
+  "short_name": "Gym Mate",
+  "description": "Your offline-first fitness companion for workouts, nutrition, and progress tracking",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-base.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    }
+  ],
+  "categories": ["health", "fitness", "sports"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Start Workout",
+      "short_name": "Workout",
+      "description": "Begin a new workout session",
+      "url": "/#workouts"
+    },
+    {
+      "name": "Log Food",
+      "short_name": "Nutrition",
+      "description": "Track your meals and macros",
+      "url": "/#nutrition"
+    },
+    {
+      "name": "Progress",
+      "short_name": "Progress",
+      "description": "View your fitness progress",
+      "url": "/#progress"
+    }
+  ]
+}
