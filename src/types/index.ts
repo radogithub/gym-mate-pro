@@ -97,6 +97,8 @@ export interface WorkoutSetLog {
   weightKg: number;
   repsCompleted: number;
   completed: boolean;
+  /** Optional effort rating 1-10 (10 = no reps left). Additive; old logs lack it. */
+  rpe?: number;
 }
 
 export interface WorkoutExerciseItem {

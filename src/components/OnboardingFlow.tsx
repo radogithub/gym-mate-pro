@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { EquipmentType, FitnessGoal, FitnessLevel, UserProfile } from "@/types";
-import { Dumbbell, ShieldCheck, Sparkles, Utensils, ArrowRight, ArrowLeft } from "lucide-react";
+import { CheckCircle2, ShieldCheck, Utensils, ArrowRight, ArrowLeft } from "lucide-react";
 
 interface OnboardingFlowProps {
   onComplete: (profile: UserProfile) => void;
@@ -85,80 +85,120 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4 text-slate-100">
-      <div className="w-full max-w-2xl rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl sm:p-8">
-        <div className="mb-6 flex items-center justify-between">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--bg-primary)] p-4 text-[var(--text-primary)]">
+      <div className="gmp-card w-full max-w-2xl p-6 sm:p-8">
+        <div className="mb-6 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-slate-950">
-              <Dumbbell className="h-5 w-5" />
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/icon.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-12 w-12 shrink-0 rounded-[22%]"
+            />
             <div>
-              <h1 className="text-xl font-bold tracking-tight">GYM MATE PRO</h1>
-              <p className="text-xs text-slate-400">Your workout plan, form guide and nutrition coach.</p>
+              <h1 className="text-xl font-extrabold leading-tight tracking-tight">
+                Gym Mate <span className="text-lime-600 dark:text-lime-400">Pro</span>
+              </h1>
+              <p className="text-xs text-[var(--text-secondary)]">
+                Workout plans, form guides and Indian nutrition coaching.
+              </p>
             </div>
           </div>
-          <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-semibold text-lime-400">
+          <span className="shrink-0 rounded-full border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3 py-1 text-xs font-semibold">
             Step {step} of 4
           </span>
         </div>
 
-        {/* Progress Bar */}
-        <div className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+        {/* Progress through the four setup steps */}
+        <div
+          className="mb-6 h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]"
+          role="progressbar"
+          aria-valuenow={step}
+          aria-valuemin={1}
+          aria-valuemax={4}
+          aria-label={`Setup step ${step} of 4`}
+        >
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-lime-500 transition-all duration-300"
+            className="h-full rounded-full bg-lime-400 transition-all duration-300"
             style={{ width: `${(step / 4) * 100}%` }}
           />
         </div>
 
         {step === 1 && (
+          <div className="mb-6">
+            <h2 className="text-2xl font-extrabold tracking-tight">
+              Start training with a plan that fits your life
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+              Made for beginners in India — at the gym or at home, with food you actually eat.
+              Answer a few questions and we will build your plan. It takes about a minute, works
+              offline, and needs no account.
+            </p>
+            <ul className="mt-4 space-y-2 text-sm">
+              {[
+                "A simple weekly plan matched to your level and equipment",
+                "Clear form guides so you lift safely from day one",
+                "Vegetarian-aware Indian meals with honest protein targets",
+              ].map((point) => (
+                <li key={point} className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-lime-600 dark:text-lime-400" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {step === 1 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">1. Personal Profile</h2>
+            <h2 className="text-lg font-bold tracking-tight">About you</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Your Name</label>
+                <label className="gmp-label">Your Name</label>
                 <input
                   type="text"
                   placeholder="e.g. Aarav"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="gmp-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Age</label>
+                <label className="gmp-label">Age</label>
                 <input
                   type="number"
                   min={13}
                   max={100}
                   value={age}
                   onChange={(e) => setAge(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="gmp-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Height (cm)</label>
+                <label className="gmp-label">Height (cm)</label>
                 <input
                   type="number"
                   value={heightCm}
                   onChange={(e) => setHeightCm(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="gmp-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Weight (kg)</label>
+                <label className="gmp-label">Weight (kg)</label>
                 <input
                   type="number"
                   value={weightKg}
                   onChange={(e) => setWeightKg(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+                  className="gmp-input"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Gender (Optional)</label>
+                <label className="gmp-label">Gender (Optional)</label>
                 <select
                   value={gender}
                   onChange={(e) => setGender(e.target.value as UserProfile["gender"])}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="prefer_not_to_say">Prefer not to say</option>
                   <option value="male">Male</option>
@@ -167,12 +207,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Units & Country</label>
+                <label className="gmp-label">Units & Country</label>
                 <div className="flex gap-2">
                   <select
                     value={units}
                     onChange={(e) => setUnits(e.target.value as UserProfile["units"])}
-                    className="w-1/2 rounded-xl border border-slate-700 bg-slate-800 px-2 py-2 text-sm"
+                    className="gmp-input w-1/2"
                   >
                     <option value="metric">Metric (kg/cm)</option>
                     <option value="imperial">Imperial (lb/ft)</option>
@@ -181,7 +221,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                     type="text"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className="w-1/2 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                    className="gmp-input w-1/2"
                   />
                 </div>
               </div>
@@ -191,14 +231,14 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
         {step === 2 && (
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold">2. Fitness & Equipment</h2>
+            <h2 className="text-lg font-bold tracking-tight">Your training</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Current Level</label>
+                <label className="gmp-label">Current Level</label>
                 <select
                   value={fitnessLevel}
                   onChange={(e) => setFitnessLevel(e.target.value as FitnessLevel)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="beginner">Beginner (New or Returning)</option>
                   <option value="intermediate">Intermediate (6+ months)</option>
@@ -206,11 +246,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Primary Goal</label>
+                <label className="gmp-label">Primary Goal</label>
                 <select
                   value={primaryGoal}
                   onChange={(e) => setPrimaryGoal(e.target.value as FitnessGoal)}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="fat_loss">Lose Weight & Body Fat</option>
                   <option value="muscle_gain">Build Muscle (Hypertrophy)</option>
@@ -221,11 +261,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Workout Location</label>
+                <label className="gmp-label">Workout Location</label>
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value as UserProfile["location"])}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="gym">Commercial Gym</option>
                   <option value="home">Home Workout</option>
@@ -233,12 +273,12 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Days / Week & Duration</label>
+                <label className="gmp-label">Days / Week & Duration</label>
                 <div className="flex gap-2">
                   <select
                     value={trainingDaysPerWeek}
                     onChange={(e) => setTrainingDaysPerWeek(Number(e.target.value))}
-                    className="w-1/2 rounded-xl border border-slate-700 bg-slate-800 px-2 py-2 text-sm"
+                    className="gmp-input w-1/2"
                   >
                     {[2, 3, 4, 5, 6].map((d) => (
                       <option key={d} value={d}>{d} days/wk</option>
@@ -247,7 +287,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   <select
                     value={workoutDurationMin}
                     onChange={(e) => setWorkoutDurationMin(Number(e.target.value))}
-                    className="w-1/2 rounded-xl border border-slate-700 bg-slate-800 px-2 py-2 text-sm"
+                    className="gmp-input w-1/2"
                   >
                     {[25, 30, 45, 60, 75].map((m) => (
                       <option key={m} value={m}>{m} min</option>
@@ -258,7 +298,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             </div>
 
             <div>
-              <label className="mb-2 block text-xs text-slate-400">Available Equipment</label>
+              <label className="gmp-label">Available Equipment</label>
               <div className="flex flex-wrap gap-2">
                 {EQUIPMENT_OPTIONS.map((eq) => {
                   const active = availableEquipment.includes(eq.id);
@@ -267,10 +307,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                       key={eq.id}
                       type="button"
                       onClick={() => toggleEquipment(eq.id)}
-                      className={`rounded-xl border px-3 py-1.5 text-xs font-medium transition ${
+                      aria-pressed={active}
+                      className={`min-h-[40px] rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors ${
                         active
-                          ? "border-blue-500 bg-blue-500/20 text-blue-300"
-                          : "border-slate-700 bg-slate-800 text-slate-400 hover:border-slate-600"
+                          ? "border-lime-500 bg-lime-400/15 font-semibold text-lime-700 dark:text-lime-400"
+                          : "border-[var(--border-color)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:border-lime-500 hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {eq.label}
@@ -284,16 +325,16 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
         {step === 3 && (
           <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <Utensils className="h-5 w-5 text-lime-400" /> 3. Nutrition & Lifestyle
+            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <Utensils className="h-5 w-5 text-lime-600 dark:text-lime-400" /> Food &amp; lifestyle
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Dietary Preference</label>
+                <label className="gmp-label">Dietary Preference</label>
                 <select
                   value={dietType}
                   onChange={(e) => setDietType(e.target.value as UserProfile["dietType"])}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="vegetarian">Vegetarian</option>
                   <option value="eggetarian">Eggetarian</option>
@@ -302,11 +343,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Cuisine Focus</label>
+                <label className="gmp-label">Cuisine Focus</label>
                 <select
                   value={dietRegion}
                   onChange={(e) => setDietRegion(e.target.value as UserProfile["dietRegion"])}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="both">Indian & International</option>
                   <option value="indian">Indian Diet</option>
@@ -314,11 +355,11 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Daily Activity Level</label>
+                <label className="gmp-label">Daily Activity Level</label>
                 <select
                   value={activityLevel}
                   onChange={(e) => setActivityLevel(e.target.value as UserProfile["activityLevel"])}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 >
                   <option value="sedentary">Sedentary (Desk job)</option>
                   <option value="light">Lightly Active</option>
@@ -327,7 +368,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs text-slate-400">Average Sleep (hours)</label>
+                <label className="gmp-label">Average Sleep (hours)</label>
                 <input
                   type="number"
                   min={4}
@@ -335,18 +376,18 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
                   step={0.5}
                   value={sleepHours}
                   onChange={(e) => setSleepHours(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                  className="gmp-input"
                 />
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Food Allergies / Restrictions (Optional)</label>
+              <label className="gmp-label">Food Allergies / Restrictions (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Lactose, Peanuts, Gluten"
                 value={allergies}
                 onChange={(e) => setAllergies(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                className="gmp-input"
               />
             </div>
           </div>
@@ -354,30 +395,30 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
 
         {step === 4 && (
           <div className="space-y-4">
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              <ShieldCheck className="h-5 w-5 text-blue-400" /> 4. Safety & Medical Screening
+            <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight">
+              <ShieldCheck className="h-5 w-5 text-lime-600 dark:text-lime-400" /> Staying safe
             </h2>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-              <strong>Health Disclaimer:</strong> GYM MATE PRO provides evidence-based fitness and nutrition guidance, not medical advice. Consult a qualified healthcare professional before starting if you have pre-existing conditions.
+            <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs leading-relaxed text-amber-800 dark:text-amber-200">
+              <strong>Please note:</strong> Gym Mate Pro gives general fitness and nutrition guidance, not medical advice. If you have a health condition or injury, check with a doctor before starting.
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Existing Injuries or Joint Pain (Optional)</label>
+              <label className="gmp-label">Existing Injuries or Joint Pain (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Lower back stiffness, knee pain"
                 value={injuries}
                 onChange={(e) => setInjuries(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                className="gmp-input"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-slate-400">Relevant Medical Conditions (Optional)</label>
+              <label className="gmp-label">Relevant Medical Conditions (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Asthma, Hypertension"
                 value={medicalConditions}
                 onChange={(e) => setMedicalConditions(e.target.value)}
-                className="w-full rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-sm"
+                className="gmp-input"
               />
             </div>
           </div>
@@ -388,7 +429,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <button
               type="button"
               onClick={() => setStep((s) => s - 1)}
-              className="flex items-center gap-1.5 rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800"
+              className="gmp-btn-secondary"
             >
               <ArrowLeft className="h-4 w-4" /> Back
             </button>
@@ -400,7 +441,7 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <button
               type="button"
               onClick={() => setStep((s) => s + 1)}
-              className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-blue-500"
+              className="gmp-btn-primary"
             >
               Continue <ArrowRight className="h-4 w-4" />
             </button>
@@ -408,9 +449,9 @@ export function OnboardingFlow({ onComplete }: OnboardingFlowProps) {
             <button
               type="button"
               onClick={handleFinish}
-              className="flex items-center gap-2 rounded-xl bg-lime-400 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-lg hover:opacity-95"
+              className="gmp-btn-primary px-6"
             >
-              <Sparkles className="h-4 w-4" /> Launch My Plan
+              Create my plan <ArrowRight className="h-4 w-4" />
             </button>
           )}
         </div>

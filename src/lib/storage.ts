@@ -9,6 +9,14 @@ import {
 } from "@/types";
 import { idbStorage } from "./indexedDB";
 
+/** Local-only "notify me about Pro" interest flag (Phase 2). */
+export interface ProInterest {
+  interested: boolean;
+  /** Optional; stored on this device only until accounts launch. */
+  email?: string;
+  savedAt: string;
+}
+
 let migrationDone = false;
 
 async function ensureMigration(): Promise<void> {
@@ -162,6 +170,59 @@ export const storage = {
   clearInProgressWorkout(): void {
     try {
       window.localStorage.removeItem("gym-mate-pro:in-progress-workout");
+    } catch {
+      // ignore
+    }
+  },
+
+  // --- Phase 2 additive helpers (trust/settings/login) ---
+  // Small flags kept in localStorage; they never leave the device
+  // unless the user later signs in and explicitly syncs.
+
+  /** Timestamp (ISO) of the last profile edit, for latest-wins merge. */
+  getProfileUpdatedAt(): string | null {
+    try {
+      return window.localStorage.getItem("gym-mate-pro:profile-updated-at");
+    } catch {
+      return null;
+    }
+  },
+
+  stampProfileUpdatedAt(at: string = new Date().toISOString()): void {
+    try {
+      window.localStorage.setItem("gym-mate-pro:profile-updated-at", at);
+    } catch {
+      // ignore: merge falls back to snapshot export time
+    }
+  },
+
+  getProInterest(): ProInterest | null {
+    try {
+      const raw = window.localStorage.getItem("gym-mate-pro:pro-interest");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed.savedAt !== "string") return null;
+      return {
+        interested: Boolean(parsed.interested),
+        email: typeof parsed.email === "string" ? parsed.email : undefined,
+        savedAt: parsed.savedAt,
+      };
+    } catch {
+      return null;
+    }
+  },
+
+  saveProInterest(interest: ProInterest): void {
+    try {
+      window.localStorage.setItem("gym-mate-pro:pro-interest", JSON.stringify(interest));
+    } catch {
+      // ignore
+    }
+  },
+
+  clearProInterest(): void {
+    try {
+      window.localStorage.removeItem("gym-mate-pro:pro-interest");
     } catch {
       // ignore
     }

@@ -143,6 +143,22 @@ export const FOODS: FoodItem[] = [
     isVerified: true,
   },
   {
+    // Soya chunks were missing from the DB despite being the cheapest,
+    // highest-protein Indian vegetarian food (~52g protein/100g dry).
+    id: "soya-chunks",
+    name: "Soya Chunks (dry weight, before soaking)",
+    region: "indian",
+    dietTypes: ["vegetarian", "vegan", "eggetarian", "non_vegetarian"],
+    servingSize: "50g dry (about 1 cup soaked)",
+    calories: 173,
+    proteinG: 26.0,
+    carbsG: 16.5,
+    fatG: 0.3,
+    fiberG: 6.5,
+    source: "IFCT/NIN Verified",
+    isVerified: true,
+  },
+  {
     id: "paneer",
     name: "Paneer (Indian Cottage Cheese)",
     region: "indian",
