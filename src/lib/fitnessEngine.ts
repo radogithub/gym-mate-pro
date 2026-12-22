@@ -249,12 +249,15 @@ export function getExerciseKind(exercise: Exercise): ExerciseKind {
   return exercise.primaryMuscles.length > 1 ? "compound" : "isolation";
 }
 
+/** Moves done with no external load by default (added weight optional). */
+const BODYWEIGHT_IDS = new Set([
+  "push-up", "pull-up", "bodyweight-squat", "lunges", "glute-bridge",
+  "calf-raise", "plank", "russian-twist", "jumping-jacks",
+  "worlds-greatest-stretch",
+]);
+
 export function isBodyweightExercise(exercise: Exercise): boolean {
-  return (
-    exercise.equipment.includes("bodyweight") &&
-    !exercise.equipment.includes("dumbbells") &&
-    !exercise.equipment.includes("barbell")
-  );
+  return BODYWEIGHT_IDS.has(exercise.id);
 }
 
 /**
@@ -410,6 +413,8 @@ export function rampUpSets(workingWeightKg: number): { weightKg: number; reps: n
 export interface ProgressionSuggestion {
   /** Weight to pre-fill for today's sets (0 = bodyweight). */
   suggestedWeightKg: number;
+  /** Reps (or seconds when unit is sec) to pre-fill for every set. */
+  suggestedReps: number;
   headline: string;
   detail: string;
   /** True when based on a previous logged session. */
@@ -451,6 +456,7 @@ export function getProgressionSuggestion(
     const start = prescription.bodyweight ? 0 : (STARTING_LOAD_KG[exercise.id] ?? 10);
     return {
       suggestedWeightKg: start,
+      suggestedReps: repMin,
       headline: prescription.bodyweight
         ? `First time: aim for ${prescription.targetReps} with clean form`
         : `First time: start around ${start} kg and adjust by feel`,
@@ -474,6 +480,7 @@ export function getProgressionSuggestion(
     if (minReps >= repMax) {
       return {
         suggestedWeightKg: 0,
+        suggestedReps: unit === "sec" ? repMax + 10 : repMax,
         headline: `You topped out last time (${lastSummary}) — level up`,
         detail:
           unit === "sec"
@@ -485,6 +492,7 @@ export function getProgressionSuggestion(
     if (minReps >= repMin) {
       return {
         suggestedWeightKg: 0,
+        suggestedReps: Math.min(repMax, minReps + (unit === "sec" ? 5 : 1)),
         headline: `Last time: ${lastSummary}. Today: +${unit === "sec" ? "5 sec" : "1 rep"} per set`,
         detail: `Build toward ${repMax} ${unit === "sec" ? "seconds" : "reps"} on every set before making the exercise harder.`,
         fromHistory: true,
@@ -492,6 +500,7 @@ export function getProgressionSuggestion(
     }
     return {
       suggestedWeightKg: 0,
+      suggestedReps: Math.max(minReps, 1),
       headline: `Last time: ${lastSummary}. Today: match it with cleaner form`,
       detail: `Aim for at least ${repMin} ${unit === "sec" ? "seconds" : "reps"} per set. Use the easier variation (${exercise.regression}) if form breaks.`,
       fromHistory: true,
@@ -503,6 +512,7 @@ export function getProgressionSuggestion(
     if (maxRpe !== undefined && maxRpe >= 9.5) {
       return {
         suggestedWeightKg: topWeight,
+        suggestedReps: repMax,
         headline: `Last time: ${lastSummary} at RPE ${maxRpe}. Repeat ${topWeight} kg and own it`,
         detail: "You hit the top of the range but it was near-maximal. One more session at this weight, then add load.",
         fromHistory: true,
@@ -511,6 +521,7 @@ export function getProgressionSuggestion(
     const next = topWeight + prescription.loadIncrementKg;
     return {
       suggestedWeightKg: next,
+      suggestedReps: repMin,
       headline: `Last time: ${lastSummary}. Today: ${next} kg (+${prescription.loadIncrementKg} kg)`,
       detail: `You hit ${repMax} reps on every set, so add the smallest jump available and build back up from ${repMin} reps.`,
       fromHistory: true,
@@ -519,6 +530,7 @@ export function getProgressionSuggestion(
   if (minReps >= repMin) {
     return {
       suggestedWeightKg: topWeight,
+      suggestedReps: Math.min(repMax, minReps + 1),
       headline: `Last time: ${lastSummary}. Today: same ${topWeight} kg, +1 rep`,
       detail: `Add one rep to your weakest set. When every set reaches ${repMax}, the weight goes up.`,
       fromHistory: true,
@@ -528,6 +540,7 @@ export function getProgressionSuggestion(
     const reduced = Math.max(2.5, Math.round((topWeight * 0.9) / 2.5) * 2.5);
     return {
       suggestedWeightKg: reduced,
+      suggestedReps: repMin,
       headline: `Last time: ${lastSummary}. Today: drop to ${reduced} kg and rebuild`,
       detail: `That weight was below the ${repMin}-${repMax} rep range. A ~10% drop lets you own the form and progress faster. No ego — this is how it works.`,
       fromHistory: true,
@@ -535,6 +548,7 @@ export function getProgressionSuggestion(
   }
   return {
     suggestedWeightKg: topWeight,
+    suggestedReps: Math.max(minReps, 1),
     headline: `Last time: ${lastSummary}. Today: repeat ${topWeight} kg`,
     detail: `Build every set up to at least ${repMin} reps before adding weight.`,
     fromHistory: true,
@@ -618,7 +632,7 @@ export function generateRecommendedWorkout(
         setNumber: idx + 1,
         targetReps: prescription.targetReps,
         weightKg: progression.suggestedWeightKg,
-        repsCompleted: 0,
+        repsCompleted: progression.suggestedReps,
         completed: false,
       })),
     };

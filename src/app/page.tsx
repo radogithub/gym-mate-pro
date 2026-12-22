@@ -115,6 +115,13 @@ function GymMateProAppInner() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [theme, setTheme] = useState<ThemeMode>("dark");
   const [activeNav, setActiveNav] = useState<NavSection>("home");
+  // Tab change: clear any stuck modal scroll lock and start at the top,
+  // so a page can never arrive frozen mid-scroll.
+  useEffect(() => {
+    document.documentElement.style.overflow = "";
+    document.body.style.overflow = "";
+    window.scrollTo({ top: 0 });
+  }, [activeNav]);
   const [workouts, setWorkouts] = useState<WorkoutSession[]>([]);
   const [foodLogs, setFoodLogs] = useState<LoggedFoodEntry[]>([]);
   const [progress, setProgress] = useState<ProgressEntry[]>([]);
@@ -646,7 +653,7 @@ function GymMateProAppInner() {
 
       {/* Mobile bottom navigation: 5 tabs, full labels */}
       <nav
-        className="fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-1 py-1.5 backdrop-blur lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around border-t border-[var(--border-color)] bg-[var(--bg-card)]/95 px-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur lg:hidden"
         aria-label="Main"
       >
         {MOBILE_NAV_ITEMS.map((item) => {

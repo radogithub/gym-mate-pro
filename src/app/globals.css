@@ -751,3 +751,47 @@ button:not(:disabled):active {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Scroll hardening (iOS Safari / PWA).                                */
+/* - No horizontal overflow trapping vertical scroll.                  */
+/* - Modal cards scroll internally with momentum, never chain to page. */
+/* - 16px inputs on phones stop iOS focus-zoom scroll jumps.           */
+/* ------------------------------------------------------------------ */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+body {
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+}
+img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+.gmp-modal-backdrop {
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+.gmp-modal-card {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+@media (max-width: 640px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
