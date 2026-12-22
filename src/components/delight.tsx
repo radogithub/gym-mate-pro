@@ -16,6 +16,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { CheckCircle2, Droplets, Flame, Info, Trophy, Utensils, X } from "lucide-react";
 
 /* ------------------------------------------------------------------ */
@@ -321,7 +322,12 @@ export function CelebrationModal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  // Portal to <body>: an ancestor with an animation transform (tab-enter)
+  // would otherwise become the containing block for this fixed overlay,
+  // stretching the blurred backdrop over the whole page with the card
+  // centred far off-screen — the "stuck blurred" bug.
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div
       className="gmp-modal-backdrop fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
       role="dialog"
@@ -406,7 +412,8 @@ export function CelebrationModal({
           {primaryLabel}
         </button>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 

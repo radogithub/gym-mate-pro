@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { EQUIPMENT_LABELS, EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
 import { Exercise, MuscleGroup } from "@/types";
 import { MuscleMapSVG } from "./MuscleMapSVG";
@@ -18,6 +19,21 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
   const [equipmentFilter, setEquipmentFilter] = useState<string>("all");
   const [activeExercise, setActiveExercise] = useState<Exercise | null>(null);
   const [muscleSync, setMuscleSync] = useState<{ intensity: number; phaseLabel: string }>({ intensity: 0, phaseLabel: "" });
+
+  // Detail modal: Escape closes, page scroll locks behind it.
+  useEffect(() => {
+    if (!activeExercise) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveExercise(null);
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [activeExercise]);
 
   const filtered = useMemo(() => {
     return EXERCISES.filter((ex) => {
@@ -157,9 +173,20 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
       </p>
 
       {/* Exercise Detail Modal */}
-      {activeExercise && (
-        <div className="gmp-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="gmp-modal-card max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+      {activeExercise &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="gmp-modal-backdrop fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeExercise.name}
+            onClick={() => setActiveExercise(null)}
+          >
+            <div
+              className="gmp-modal-card max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="mb-4 flex items-start justify-between gap-4">
               <div>
                 <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-500">
@@ -239,9 +266,10 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
