@@ -1,10 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Gym Mate Pro">
-  <!-- Gym Mate Pro mark: a bold geometric "G" whose crossbar is a dumbbell
-       (bar + two plates). Original artwork, drawn for this app.
-       Volt #B8F135 on obsidian #0B0D0F. Bold strokes keep it legible at 16px. -->
   <rect width="512" height="512" rx="112" fill="#0B0D0F"/>
-  <path d="M348.3 358.6 A138 138 0 1 0 369 176.8" fill="none" stroke="#B8F135" stroke-width="76"/>
-  <rect x="232" y="232" width="146" height="48" rx="8" fill="#B8F135"/>
-  <rect x="214" y="190" width="38" height="132" rx="12" fill="#B8F135"/>
-  <rect x="358" y="190" width="38" height="132" rx="12" fill="#B8F135"/>
+  <!-- Gym Mate Pro mark v2 (Pavan's pick): volt "G" progress ring with a coral
+       segment in the top-right gap; a white barbell cuts through the centre,
+       its bar forming the G crossbar. Original SVG artwork drawn for this app.
+       Flat colours: volt #B8F135, coral #FF5A3C, off-white #F4F6F3, obsidian #0B0D0F. -->
+  <path d="M310.7 120.6 A146 146 0 1 0 371.0 345.9" fill="none" stroke="#B8F135" stroke-width="64"/>
+  <path d="M341.8 137.9 A146 146 0 0 1 387.2 192.0" fill="none" stroke="#FF5A3C" stroke-width="64"/>
+  <rect x="250" y="294" width="104" height="46" fill="#B8F135"/>
+  <g fill="#F4F6F3" stroke="#0B0D0F" stroke-width="12">
+    <rect x="82" y="239" width="348" height="34" rx="10"/>
+    <rect x="104" y="198" width="30" height="116" rx="12"/>
+    <rect x="144" y="170" width="38" height="172" rx="14"/>
+    <rect x="330" y="170" width="38" height="172" rx="14"/>
+    <rect x="378" y="198" width="30" height="116" rx="12"/>
+  </g>
 </svg>
