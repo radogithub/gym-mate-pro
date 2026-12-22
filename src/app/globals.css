@@ -1,31 +1,71 @@
 @import "tailwindcss";
 
+/*
+ * Obsidian Volt design system (Phase 1)
+ * Matte charcoal surfaces, volt lime for actions/progress only,
+ * coral reserved for working-muscle highlights.
+ * Palette scales are remapped so existing utility classes adopt the
+ * new identity app-wide without a risky class-by-class rewrite.
+ */
 @theme {
-  --color-brand-blue: #3b82f6;
-  --color-brand-lime: #84cc16;
-  --color-brand-charcoal: #0b0f17;
+  --color-brand-volt: #b8f135;
+  --color-brand-coral: #ff5a3c;
+  --color-brand-obsidian: #0b0d0f;
+
+  /* Slate -> obsidian neutrals */
+  --color-slate-50: #f4f6f3;
+  --color-slate-100: #e6eae6;
+  --color-slate-200: #d3d9d3;
+  --color-slate-300: #b4bcb4;
+  --color-slate-400: #a7b0a8;
+  --color-slate-500: #8a948c;
+  --color-slate-600: #5f6861;
+  --color-slate-700: #333a36;
+  --color-slate-800: #1e2228;
+  --color-slate-900: #15181c;
+  --color-slate-950: #0b0d0f;
+
+  /* Blue (old primary) -> volt */
+  --color-blue-300: #dcfa9e;
+  --color-blue-400: #c6f75e;
+  --color-blue-500: #b8f135;
+  --color-blue-600: #a8dd2c;
+  --color-blue-700: #86b31f;
+
+  /* Lime -> volt */
+  --color-lime-300: #cdf77a;
+  --color-lime-400: #b8f135;
+  --color-lime-500: #9bd62e;
+  --color-lime-600: #7fb31e;
+
+  /* Red/rose -> coral (muscle highlight / destructive) */
+  --color-red-400: #ff7a5c;
+  --color-red-500: #ff5a3c;
+  --color-red-600: #e64a2e;
+  --color-rose-400: #ff7a5c;
+  --color-rose-500: #ff5a3c;
 }
 
 :root {
-  --bg-primary: #f8fafc;
+  --bg-primary: #f4f6f3;
   --bg-card: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --border-color: #e2e8f0;
-  --accent-blue: #2563eb;
-  --accent-lime: #65a30d;
+  --bg-elevated: #e6eae6;
+  --text-primary: #0b0d0f;
+  --text-secondary: #5f6861;
+  --border-color: #d3d9d3;
+  --accent-volt: #7fb31e;
+  --accent-coral: #ff5a3c;
 }
 
 .dark {
-  --bg-primary: #0b0f17;
-  --bg-card: #141b29;
-  --bg-elevated: #1e293b;
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --border-color: #1e293b;
-  --accent-blue: #3b82f6;
-  --accent-lime: #84cc16;
+  --bg-primary: #0b0d0f;
+  --bg-card: #15181c;
+  --bg-elevated: #1e2228;
+  --text-primary: #f4f6f3;
+  --text-secondary: #a7b0a8;
+  --border-color: #262b31;
+  --accent-volt: #b8f135;
+  --accent-coral: #ff5a3c;
 }
 
 body {
@@ -35,15 +75,14 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Custom subtle scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.3);
-  border-radius: 9999px;
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(167, 176, 168, 0.35); border-radius: 9999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

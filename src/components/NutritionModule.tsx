@@ -152,7 +152,7 @@ export function NutritionModule({
             <button
               type="button"
               onClick={() => onAddWater(250)}
-              className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-500"
+              className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-slate-950 hover:bg-blue-500"
             >
               +250 ml
             </button>
@@ -211,7 +211,7 @@ export function NutritionModule({
                   <input type="number" value={customFat} onChange={(e) => setCustomFat(Number(e.target.value))} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-1 dark:border-slate-700 dark:bg-slate-900" />
                 </div>
               </div>
-              <button type="submit" className="w-full rounded-xl bg-blue-600 py-2 text-xs font-semibold text-white">
+              <button type="submit" className="w-full rounded-xl bg-blue-600 py-2 text-xs font-semibold text-slate-950">
                 Log Custom Food (Estimated)
               </button>
             </form>
@@ -222,7 +222,7 @@ export function NutritionModule({
                   <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                   <input
                     type="text"
-                    placeholder="Search Idli, Paneer, Oats, Chicken..."
+                    placeholder="Search foods..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-transparent py-2 pl-9 pr-3 text-sm dark:border-slate-700"
@@ -255,7 +255,7 @@ export function NutritionModule({
                     <button
                       type="button"
                       onClick={() => handleLogFood(food)}
-                      className="rounded-lg bg-blue-600 p-2 text-white hover:bg-blue-500"
+                      className="rounded-lg bg-blue-600 p-2 text-slate-950 hover:bg-blue-500"
                       aria-label={`Add ${food.name}`}
                     >
                       <Plus className="h-4 w-4" />

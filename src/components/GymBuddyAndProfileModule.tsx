@@ -10,7 +10,7 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
   const [messages, setMessages] = useState<{ role: "buddy" | "user"; text: string }[]>([
     {
       role: "buddy",
-      text: `Hey ${profile.name}! I'm your AI Gym Buddy (powered by our local, zero-cost evidence-based coaching engine). Ask me anything about protein, recovery, missed workouts, or exercise form!`,
+      text: `Hey ${profile.name}! I'm your Gym Buddy. My tips use your profile — goal, diet and equipment — and work fully offline. Ask me about protein, post-workout food, recovery, missed workouts, or exercise form!`,
     },
   ]);
   const [input, setInput] = useState("");
@@ -23,6 +23,7 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
   };
 
   const quickPrompts = [
+    "What should I eat after workout?",
     "How much protein do I need?",
     "Can I reduce belly fat only?",
     "I missed a workout, what now?",
@@ -33,13 +34,13 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
     <div className="flex h-[72vh] flex-col rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-4 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-slate-950">
             <Bot className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold">AI Gym Buddy</h2>
+            <h2 className="text-base font-bold">Gym Buddy Coach Tips</h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Deterministic Evidence-Based Coach • Offline-First
+              Based on your profile • Works offline
             </p>
           </div>
         </div>
@@ -51,11 +52,13 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
             key={i}
             className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
               m.role === "user"
-                ? "ml-auto bg-blue-600 text-white"
+                ? "ml-auto bg-blue-600 text-slate-950"
                 : "bg-slate-100 text-slate-800 dark:bg-slate-800 dark:text-slate-100"
             }`}
           >
-            {m.text}
+            {m.text.split("**").map((part, j) =>
+              j % 2 === 1 ? <strong key={j}>{part}</strong> : <span key={j}>{part}</span>
+            )}
           </div>
         ))}
       </div>
@@ -89,7 +92,7 @@ export function GymBuddyModule({ profile }: { profile: UserProfile }) {
         />
         <button
           type="submit"
-          className="rounded-xl bg-blue-600 px-4 py-2.5 text-white hover:bg-blue-500"
+          className="rounded-xl bg-blue-600 px-4 py-2.5 text-slate-950 hover:bg-blue-500"
           aria-label="Send message"
         >
           <Send className="h-4 w-4" />
@@ -123,7 +126,7 @@ export function ProfileModule({ profile, theme, onToggleTheme, onResetApp }: Pro
       <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-slate-950">
               <User className="h-7 w-7" />
             </div>
             <div>
@@ -149,10 +152,10 @@ export function ProfileModule({ profile, theme, onToggleTheme, onResetApp }: Pro
       <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-br from-blue-600/10 to-lime-500/10 p-6">
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-lime-500" />
-          <h3 className="text-base font-bold">GYM MATE PRO — Free Forever Core</h3>
+          <h3 className="text-base font-bold">Gym Mate Pro — Early Access</h3>
         </div>
         <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-          You have full access to the Exercise Library, Muscle Explorer, AI Workout Generator, Nutrition Coach, Progress Analytics, and Gym Buddy at ₹0. Future optional Pro tiers will add cloud sync, advanced periodization, and 1-on-1 trainer marketplaces.
+          You are using Gym Mate Pro during early access, so every feature is open right now and there is nothing to pay. A Pro plan with cloud sync and advanced coaching is planned for later; we will announce pricing clearly before anything changes, and your logged data stays yours.
         </p>
       </div>
 
@@ -163,7 +166,7 @@ export function ProfileModule({ profile, theme, onToggleTheme, onResetApp }: Pro
           <button
             type="button"
             onClick={handleExport}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-500"
+            className="flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-blue-500"
           >
             <Download className="h-4 w-4" /> Export My Data (JSON)
           </button>
@@ -176,6 +179,13 @@ export function ProfileModule({ profile, theme, onToggleTheme, onResetApp }: Pro
           </button>
         </div>
       </div>
+
+      <p className="text-center text-[11px] text-slate-400">
+        Exercise data by{" "}
+        <a href="https://repdb.co" target="_blank" rel="nofollow noopener noreferrer" className="underline">
+          RepDB (repdb.co)
+        </a>
+      </p>
 
       {/* Medical Disclaimer */}
       <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-600 dark:text-amber-300">

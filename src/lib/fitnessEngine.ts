@@ -121,7 +121,9 @@ export function generateRecommendedWorkout(
       : "8-12";
   const restSeconds = profile.primaryGoal === "strength" ? 120 : 75;
 
+  const TIMED_EXERCISE_IDS = new Set(["plank"]);
   const workoutExercises: WorkoutExerciseItem[] = selected.map((ex) => {
+    const exerciseTargetReps = TIMED_EXERCISE_IDS.has(ex.id) ? "30-60 sec" : targetReps;
     // Check previous performance for progressive overload suggestion
     let suggestedWeight = ex.equipment.includes("bodyweight") && !ex.equipment.includes("dumbbells") ? 0 : 10;
     for (const session of history) {
@@ -136,12 +138,12 @@ export function generateRecommendedWorkout(
     return {
       exerciseId: ex.id,
       sets: setsCount,
-      targetReps,
+      targetReps: exerciseTargetReps,
       suggestedWeightKg: suggestedWeight,
       restSeconds,
       logs: Array.from({ length: setsCount }, (_, idx) => ({
         setNumber: idx + 1,
-        targetReps,
+        targetReps: exerciseTargetReps,
         weightKg: suggestedWeight,
         repsCompleted: 0,
         completed: false,
@@ -179,18 +181,40 @@ export function goalLabel(goal: FitnessGoal): string {
 }
 
 /**
- * Deterministic, evidence-based local Gym Buddy coaching engine.
- * Designed with a clean interface so a future LLM API can be plugged in without refactoring.
+ * Profile-aware Gym Buddy coach tips. Runs fully on-device and always
+ * respects the user's diet type, goal and equipment.
  */
+function proteinFoodsFor(profile: UserProfile): string {
+  switch (profile.dietType) {
+    case "vegan":
+      return "soya chunks, tofu, dal, rajma, chickpeas, peanut butter, or a plant protein shake";
+    case "vegetarian":
+      return "paneer, soya chunks, dal, rajma, chickpeas, curd, milk, or whey if you use it";
+    case "eggetarian":
+      return "eggs, paneer, soya chunks, dal, rajma, curd, or whey if you use it";
+    default:
+      return "eggs, chicken breast, fish, paneer, dal, curd, or whey if you use it";
+  }
+}
 export function getGymBuddyReply(query: string, profile: UserProfile): string {
   const q = query.toLowerCase();
 
   if (q.includes("spot") || q.includes("belly fat") || q.includes("reduce fat in")) {
     return "Great question! Scientific consensus (ACSM/NIH) shows that **spot reduction is a myth**—you cannot target fat loss from one specific body part. Instead, combine a moderate calorie deficit, adequate protein, and full-body resistance training to reduce overall body fat safely.";
   }
+  if (
+    q.includes("eat") ||
+    q.includes("post workout") ||
+    q.includes("post-workout") ||
+    q.includes("after workout") ||
+    q.includes("meal")
+  ) {
+    const targets = calculateNutritionTargets(profile);
+    return `After training, aim for **30-40g protein** plus some carbs within your next meal. Good options for your ${profile.dietType.replace(/_/g, " ")} diet: ${proteinFoodsFor(profile)}, with rice, roti, oats or fruit for energy. Your full-day target is **${targets.proteinG}g protein** and about **${targets.targetCalories} kcal**.`;
+  }
   if (q.includes("protein") || q.includes("how much protein")) {
     const targets = calculateNutritionTargets(profile);
-    return `Based on your weight (${profile.weightKg} kg) and goal, your daily protein target is **${targets.proteinG}g/day**. Spread this across 3-4 meals using foods like paneer, dal, curd, eggs, chicken breast, or Greek yogurt.`;
+    return `Based on your weight (${profile.weightKg} kg) and goal, your daily protein target is **${targets.proteinG}g/day**. Spread this across 3-4 meals using foods like ${proteinFoodsFor(profile)}.`;
   }
   if (q.includes("missed") || q.includes("skip") || q.includes("guilty")) {
     return "Missing a workout happens to everyone—don't try to 'punish' yourself with double volume today. Simply pick up where you left off with your next scheduled session. Consistency over months beats perfection in a single week!";
@@ -202,7 +226,7 @@ export function getGymBuddyReply(query: string, profile: UserProfile): string {
     return "As a rule of thumb: **master form before adding weight**. Use the Exercise Library to check starting position, breathing, and common mistakes, and stop a set if your posture breaks down.";
   }
   if (q.includes("pain") || q.includes("injury") || q.includes("doctor")) {
-    return "I'm your AI Gym Buddy, not a doctor. If you experience sharp joint pain, dizziness, or chest discomfort, stop exercising immediately and consult a qualified healthcare professional.";
+    return "I'm your Gym Buddy, not a doctor. If you experience sharp joint pain, dizziness, or chest discomfort, stop exercising immediately and consult a qualified healthcare professional.";
   }
 
   return `Hey ${profile.name}! I'm here to help you stay consistent with your **${goalLabel(profile.primaryGoal)}** goal. You can ask me about protein targets, recovery, missed workouts, spot reduction myths, or exercise form!`;

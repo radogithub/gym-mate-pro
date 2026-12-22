@@ -134,7 +134,41 @@ export const storage = {
     return idbStorage.exportAllData();
   },
 
+  // In-progress workout: kept in localStorage so it survives tab
+  // switches, reloads and phone locks. Shape is versioned for safety.
+  saveInProgressWorkout(session: WorkoutSession, elapsedSec: number): void {
+    try {
+      window.localStorage.setItem(
+        "gym-mate-pro:in-progress-workout",
+        JSON.stringify({ v: 1, session, elapsedSec, savedAt: Date.now() })
+      );
+    } catch {
+      // storage full/unavailable: session simply will not resume
+    }
+  },
+
+  getInProgressWorkout(): { session: WorkoutSession; elapsedSec: number } | null {
+    try {
+      const raw = window.localStorage.getItem("gym-mate-pro:in-progress-workout");
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed?.v !== 1 || !parsed.session?.exercises) return null;
+      return { session: parsed.session, elapsedSec: parsed.elapsedSec ?? 0 };
+    } catch {
+      return null;
+    }
+  },
+
+  clearInProgressWorkout(): void {
+    try {
+      window.localStorage.removeItem("gym-mate-pro:in-progress-workout");
+    } catch {
+      // ignore
+    }
+  },
+
   async clearAllData(): Promise<void> {
+    this.clearInProgressWorkout();
     await ensureMigration();
     return idbStorage.clearAllData();
   },

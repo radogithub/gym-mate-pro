@@ -3,8 +3,10 @@
 import React, { useEffect, useState } from "react";
 import { EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
 import { generateRecommendedWorkout } from "@/lib/fitnessEngine";
+import { storage } from "@/lib/storage";
+import { WorkoutExerciseItem } from "@/types";
 import { UserProfile, WorkoutSession } from "@/types";
-import { ExerciseMotionDemo } from "./ExerciseMotionDemo";
+import { ExerciseAnimationPlayer } from "./ExerciseAnimationPlayer";
 import {
   CheckCircle2,
   Clock,
@@ -30,6 +32,21 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
   const [elapsedSec, setElapsedSec] = useState(0);
   const [restSec, setRestSec] = useState(0);
   const [summarySession, setSummarySession] = useState<WorkoutSession | null>(null);
+  const [savedSession, setSavedSession] = useState<{ session: WorkoutSession; elapsedSec: number } | null>(null);
+  const [finishError, setFinishError] = useState<string | null>(null);
+  const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
+  const [undoReplace, setUndoReplace] = useState<{ index: number; item: WorkoutExerciseItem } | null>(null);
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
+
+  // Offer to resume an in-progress workout after tab switch / reload.
+  useEffect(() => {
+    setSavedSession(storage.getInProgressWorkout());
+  }, []);
+
+  // Persist continuously so nothing logged is ever silently lost.
+  useEffect(() => {
+    if (activeSession) storage.saveInProgressWorkout(activeSession, elapsedSec);
+  }, [activeSession, elapsedSec]);
 
   useEffect(() => {
     if (!activeSession || !isRunning) return;
@@ -39,6 +56,20 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     }, 1000);
     return () => clearInterval(timer);
   }, [activeSession, isRunning]);
+
+  const resumeSavedWorkout = () => {
+    if (!savedSession) return;
+    setActiveSession(savedSession.session);
+    setElapsedSec(savedSession.elapsedSec);
+    setSummarySession(null);
+    setIsRunning(true);
+    setSavedSession(null);
+  };
+
+  const discardSavedWorkout = () => {
+    storage.clearInProgressWorkout();
+    setSavedSession(null);
+  };
 
   const startNewWorkout = (customSplit?: string) => {
     const chosen = customSplit && customSplit !== "Auto" ? customSplit : undefined;
@@ -91,25 +122,46 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     setActiveSession(updated);
   };
 
-  const replaceExercise = (exIndex: number) => {
-    if (!activeSession) return;
+  const replaceCandidates = (exIndex: number) => {
+    if (!activeSession) return [];
     const currentId = activeSession.exercises[exIndex].exerciseId;
     const currentEx = EXERCISES.find((e) => e.id === currentId);
-    const alt = EXERCISES.find(
+    const inSession = new Set(activeSession.exercises.map((i) => i.exerciseId));
+    const preferred = new Set(currentEx?.alternatives ?? []);
+    return EXERCISES.filter(
       (e) =>
         e.id !== currentId &&
-        !activeSession.exercises.some((item) => item.exerciseId === e.id) &&
-        (currentEx ? e.primaryMuscles.some((m) => e.primaryMuscles.includes(m)) : true)
-    ) || EXERCISES.find((e) => e.id !== currentId);
+        !inSession.has(e.id) &&
+        (preferred.has(e.id) ||
+          (currentEx
+            ? e.primaryMuscles.some((m) => currentEx.primaryMuscles.includes(m))
+            : true))
+    ).slice(0, 6);
+  };
 
-    if (!alt) return;
+  const applyReplace = (exIndex: number, newExerciseId: string) => {
+    if (!activeSession) return;
+    const previousItem = activeSession.exercises[exIndex];
     const updated = { ...activeSession };
     updated.exercises = [...updated.exercises];
     updated.exercises[exIndex] = {
-      ...updated.exercises[exIndex],
-      exerciseId: alt.id,
+      ...previousItem,
+      exerciseId: newExerciseId,
       skipped: false,
+      // Logged sets belonged to the old exercise; never carry them over.
+      logs: previousItem.logs.map((l) => ({ ...l, repsCompleted: 0, completed: false })),
     };
+    setUndoReplace({ index: exIndex, item: previousItem });
+    setReplaceIndex(null);
+    setActiveSession(updated);
+  };
+
+  const undoLastReplace = () => {
+    if (!activeSession || !undoReplace) return;
+    const updated = { ...activeSession };
+    updated.exercises = [...updated.exercises];
+    updated.exercises[undoReplace.index] = undoReplace.item;
+    setUndoReplace(null);
     setActiveSession(updated);
   };
 
@@ -145,15 +197,36 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
       }
     });
 
+    if (totalSets === 0) {
+      setFinishError(
+        "Log at least one completed set before finishing. Nothing was saved, and no streak or score was changed."
+      );
+      return;
+    }
+    setFinishError(null);
+
+    const loggedMuscles = Array.from(
+      new Set(
+        activeSession.exercises
+          .filter((item) => !item.skipped && item.logs.some((l) => l.completed))
+          .flatMap(
+            (item) =>
+              EXERCISES.find((e) => e.id === item.exerciseId)?.primaryMuscles ?? []
+          )
+      )
+    );
+
     const completedSession: WorkoutSession = {
       ...activeSession,
       durationSeconds: elapsedSec,
       totalSets,
       totalVolumeKg,
       prsAchieved,
+      musclesTrained: loggedMuscles,
       completed: true,
     };
 
+    storage.clearInProgressWorkout();
     onSaveWorkout(completedSession);
     setSummarySession(completedSession);
     setActiveSession(null);
@@ -214,7 +287,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
           <button
             type="button"
             onClick={() => setSummarySession(null)}
-            className="mt-6 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-500"
+            className="mt-6 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-blue-500"
           >
             Back to My Workouts
           </button>
@@ -259,6 +332,46 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
           </div>
         </div>
 
+        {finishError && (
+          <div role="alert" className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm font-medium text-red-400">
+            {finishError}
+          </div>
+        )}
+        {undoReplace && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-card)] p-3 text-sm">
+            <span>Exercise replaced. Its previously logged sets were cleared.</span>
+            <button type="button" onClick={undoLastReplace} className="min-h-[44px] rounded-lg bg-lime-400 px-3 py-1.5 text-xs font-extrabold text-slate-950">
+              Undo
+            </button>
+          </div>
+        )}
+        <div className="flex justify-end">
+          {confirmDiscard ? (
+            <span className="flex items-center gap-2 text-xs">
+              Discard this workout and its logged sets?
+              <button
+                type="button"
+                onClick={() => {
+                  storage.clearInProgressWorkout();
+                  setActiveSession(null);
+                  setIsRunning(false);
+                  setConfirmDiscard(false);
+                }}
+                className="min-h-[44px] rounded-lg bg-red-500 px-3 py-1.5 font-bold text-white"
+              >
+                Yes, discard
+              </button>
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="min-h-[44px] rounded-lg border border-slate-700 px-3 py-1.5 font-semibold">
+                Keep going
+              </button>
+            </span>
+          ) : (
+            <button type="button" onClick={() => setConfirmDiscard(true)} className="min-h-[44px] text-xs font-semibold text-slate-400 underline">
+              Discard workout
+            </button>
+          )}
+        </div>
+
         <div className="space-y-4">
           {activeSession.exercises.map((item, exIndex) => {
             const ex = EXERCISES.find((e) => e.id === item.exerciseId);
@@ -277,13 +390,13 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                   <div>
                     <h3 className="text-base font-bold">{ex.name}</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Target: {item.sets} sets × {item.targetReps} reps • Rest {item.restSeconds}s
+                      Target: {item.sets} sets × {item.targetReps}{item.targetReps.includes("sec") ? "" : " reps"} • Rest {item.restSeconds}s
                     </p>
                   </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      onClick={() => replaceExercise(exIndex)}
+                      onClick={() => setReplaceIndex(replaceIndex === exIndex ? null : exIndex)}
                       className="flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700"
                     >
                       <RefreshCw className="h-3.5 w-3.5" /> Replace
@@ -298,8 +411,34 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                   </div>
                 </div>
 
+                {replaceIndex === exIndex && (
+                  <div className="mb-4 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-elevated)] p-3">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                      Replace with (same muscle group)
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {replaceCandidates(exIndex).map((alt) => (
+                        <button
+                          key={alt.id}
+                          type="button"
+                          onClick={() => applyReplace(exIndex, alt.id)}
+                          className="min-h-[44px] rounded-xl border border-slate-700 px-3 py-2 text-xs font-semibold hover:border-lime-400"
+                        >
+                          {alt.name}
+                        </button>
+                      ))}
+                      {replaceCandidates(exIndex).length === 0 && (
+                        <p className="text-xs text-slate-400">No alternatives available for this slot.</p>
+                      )}
+                    </div>
+                    <p className="mt-2 text-[11px] text-slate-400">
+                      Replacing clears this slot&apos;s logged sets. You can undo right after.
+                    </p>
+                  </div>
+                )}
+
                 <div className="mb-4">
-                  <ExerciseMotionDemo exerciseId={ex.id} motionType={ex.motionType} name={ex.name} />
+                  <ExerciseAnimationPlayer exerciseId={ex.id} motionType={ex.motionType} name={ex.name} primaryMusclesLabel={ex.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")} />
                 </div>
 
                 <div className="space-y-2">
@@ -329,7 +468,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                           onChange={(e) => updateSetField(exIndex, setIndex, "repsCompleted", Number(e.target.value))}
                           className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
                         />
-                        <span>reps</span>
+                        <span>{item.targetReps.includes("sec") ? "sec" : "reps"}</span>
                       </div>
                       <div className="col-span-2 flex justify-end">
                         <button
@@ -377,12 +516,40 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
 
   return (
     <div className="space-y-6">
-      {/* AI Recommended Quick Start */}
+      {savedSession && (
+        <div className="rounded-3xl border border-lime-400/40 bg-lime-400/10 p-5">
+          <h2 className="text-base font-bold">Workout in progress</h2>
+          <p className="mt-1 text-sm text-slate-400">
+            {savedSession.session.name} • {savedSession.session.exercises.reduce(
+              (n, item) => n + item.logs.filter((l) => l.completed).length,
+              0
+            )} sets logged • {formatTime(savedSession.elapsedSec)} elapsed. Pick up exactly where you left off.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={resumeSavedWorkout}
+              className="flex min-h-[44px] items-center gap-2 rounded-xl bg-lime-400 px-4 py-2 text-sm font-extrabold text-slate-950"
+            >
+              <Play className="h-4 w-4" /> Resume workout
+            </button>
+            <button
+              type="button"
+              onClick={discardSavedWorkout}
+              className="min-h-[44px] rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold"
+            >
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Recommended Quick Start */}
       <div className="rounded-3xl border border-blue-500/30 bg-gradient-to-br from-blue-600/15 to-lime-500/10 p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="rounded-full bg-blue-500/20 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-blue-400">
-              AI Recommended Today
+              Recommended Today
             </span>
             <h2 className="mt-2 text-xl font-bold">Personalized {profile.fitnessLevel} Session</h2>
             <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -392,7 +559,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
           <button
             type="button"
             onClick={() => startNewWorkout("Auto")}
-            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg hover:bg-blue-500"
+            className="flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg hover:bg-blue-500"
           >
             <Play className="h-4 w-4" /> Start Recommended
           </button>
@@ -422,7 +589,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                 <button
                   type="button"
                   onClick={() => startNewWorkout(prog.id)}
-                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600/15 py-2 text-xs font-bold text-blue-500 transition hover:bg-blue-600 hover:text-white"
+                  className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600/15 py-2 text-xs font-bold text-blue-500 transition hover:bg-blue-600 hover:text-slate-950"
                 >
                   <Play className="h-3.5 w-3.5" /> Start Program
                 </button>
