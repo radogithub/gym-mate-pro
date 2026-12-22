@@ -66,11 +66,11 @@ export function ProgressModule({ profile, progress, workouts, onAddProgress }: P
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Weight Trend Chart */}
         <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-          <h3 className="mb-4 flex items-center gap-2 text-base font-bold">
+          <h3 className="mb-4 flex items-center gap-2 text-lg font-bold">
             <TrendingUp className="h-5 w-5 text-blue-500" /> Body Weight Trend
           </h3>
           {points.length === 0 ? (
-            <p className="py-10 text-center text-sm text-slate-500">Log your weight on the right to see your trend chart.</p>
+            <p className="py-10 text-center text-sm text-slate-500">Log weight to see your trend.</p>
           ) : (
             <svg viewBox="0 0 300 100" className="h-40 w-full overflow-visible">
               <polyline
@@ -93,9 +93,9 @@ export function ProgressModule({ profile, progress, workouts, onAddProgress }: P
         {/* Log Progress */}
         <form
           onSubmit={handleLog}
-          className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+          className="space-y-5 rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
         >
-          <h3 className="text-base font-bold">Log Today&apos;s Check-In</h3>
+          <h3 className="text-lg font-bold">Today&apos;s check-in</h3>
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <label className="mb-1 block text-xs text-slate-400">Weight (kg)</label>
@@ -203,7 +203,7 @@ export function ChallengesModule({ profile, challenges, badges, workouts }: Chal
 
       {/* Active Challenges */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="mb-4 flex items-center gap-2 text-base font-bold">
+        <h3 className="mb-4 flex items-center gap-2 text-lg font-bold">
           <Flame className="h-5 w-5 text-lime-500" /> Active Challenges
         </h3>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -212,7 +212,7 @@ export function ChallengesModule({ profile, challenges, badges, workouts }: Chal
             return (
               <div key={c.id} className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-blue-500">{c.type}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-blue-500">{c.type}</span>
                   <span className="text-xs font-semibold text-lime-500">+{c.xpReward} XP</span>
                 </div>
                 <h4 className="mt-1 font-bold">{c.title}</h4>
@@ -220,7 +220,7 @@ export function ChallengesModule({ profile, challenges, badges, workouts }: Chal
                 <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                   <div className="h-full bg-blue-600" style={{ width: `${pct}%` }} />
                 </div>
-                <p className="mt-1 text-right text-[11px] text-slate-400">
+                <p className="mt-1 text-right text-xs text-slate-400">
                   {c.progress} / {c.target}
                 </p>
               </div>
@@ -231,7 +231,7 @@ export function ChallengesModule({ profile, challenges, badges, workouts }: Chal
 
       {/* Achievement Badges */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h3 className="mb-4 flex items-center gap-2 text-base font-bold">
+        <h3 className="mb-4 flex items-center gap-2 text-lg font-bold">
           <Trophy className="h-5 w-5 text-blue-500" /> Achievement Badges
         </h3>
         <div className="grid gap-3 sm:grid-cols-3">

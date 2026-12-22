@@ -381,7 +381,7 @@ function GymMateProAppInner() {
           <div className="lg:hidden">
             <BrandLockup />
           </div>
-          <h2 className="hidden text-lg font-bold tracking-tight lg:block">
+          <h2 className="hidden text-xl font-bold tracking-tight lg:block">
             {NAV_ITEMS.find((n) => n.id === activeNav)?.label}
           </h2>
           <div className="flex shrink-0 items-center gap-2 text-xs font-semibold">
@@ -401,7 +401,7 @@ function GymMateProAppInner() {
 
         <div key={activeNav} className="gmp-tab-enter mx-auto max-w-5xl p-4 lg:p-8">
           {activeNav === "home" && (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div>
                 <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
                   {greeting}, {firstName}
@@ -421,17 +421,15 @@ function GymMateProAppInner() {
                       {profile.location === "both" ? "gym or home" : profile.location} session
                     </h3>
                     <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                      About {profile.workoutDurationMin} minutes, matched to your level and
-                      equipment.
+                      {profile.workoutDurationMin} min · your level, your equipment
                     </p>
                     {workedOutToday ? (
                       <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-lime-700 dark:text-lime-400">
-                        <CheckCircle2 className="h-4 w-4" /> Done for today — nice work. Recovery
-                        counts too.
+                        <CheckCircle2 className="h-4 w-4" /> Done today. Nice work!
                       </p>
                     ) : (
                       <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                        Not started yet. Even a short session keeps your streak alive.
+                        Not started yet.
                       </p>
                     )}
                   </div>
@@ -463,7 +461,7 @@ function GymMateProAppInner() {
                     <button
                       type="button"
                       onClick={() => setActiveNav("nutrition")}
-                      className="gmp-btn-secondary min-h-0 shrink-0 px-3.5 py-2 text-xs"
+                      className="gmp-btn-secondary min-h-0 shrink-0 px-4 py-2.5 text-sm"
                     >
                       Log meal
                     </button>
@@ -487,8 +485,7 @@ function GymMateProAppInner() {
 
                   {mealsLoggedToday === 0 ? (
                     <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                      No meals logged yet today. Add your first meal to see calories and protein
-                      here.
+                      No meals yet today.
                     </p>
                   ) : (
                     <p className="tabular-nums mt-3 text-sm text-[var(--text-secondary)]">
@@ -506,7 +503,7 @@ function GymMateProAppInner() {
                     <button
                       type="button"
                       onClick={() => handleAddWater(250)}
-                      className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold transition-colors hover:border-lime-500 active:scale-[0.98]"
+                      className="rounded-lg border border-[var(--border-color)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm font-semibold transition-colors hover:border-lime-500 active:scale-[0.98]"
                     >
                       + 250 ml
                     </button>
@@ -525,8 +522,7 @@ function GymMateProAppInner() {
                     </span>
                   </p>
                   <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                    Points for what you actually do today — workout, protein, streak and water.
-                    Nothing is given for free.
+                    Workout + protein + streak + water.
                   </p>
                     </div>
                     <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0" role="img" aria-label={`Daily fitness score ${fitnessScore} of 100`}>
@@ -574,14 +570,13 @@ function GymMateProAppInner() {
                         </li>
                       ))}
                       <li className="pt-1 text-xs text-[var(--text-secondary)]">
-                        It is a simple daily habit check, not a medical measure. A low score in the
-                        morning is normal — it climbs as you train, eat and drink.
+                        Habit check, not medical. Low in the morning is normal.
                       </li>
                     </ul>
                   )}
 
                   <p className="mt-4 border-t border-[var(--border-color)] pt-3 text-sm text-[var(--text-secondary)]">
-                    Tonight: aim for {profile.sleepHours}+ hours of sleep to recover.
+                    Sleep {profile.sleepHours}+ hrs tonight.
                   </p>
                 </section>
               </div>
@@ -594,12 +589,11 @@ function GymMateProAppInner() {
               >
                 <div>
                   <p className="gmp-eyebrow">Gym Buddy</p>
-                  <h3 className="mt-1.5 text-base font-bold tracking-tight">
-                    Questions on form, food or motivation?
+                  <h3 className="mt-1.5 text-lg font-bold tracking-tight">
+                    Ask your coach
                   </h3>
                   <p className="mt-0.5 text-sm text-[var(--text-secondary)]">
-                    Ask your coach — for example, how to hit your protein target with vegetarian
-                    meals.
+                    Form, food, protein — anything.
                   </p>
                 </div>
                 <Bot className="h-8 w-8 shrink-0 text-lime-600 dark:text-lime-400" />
@@ -665,7 +659,7 @@ function GymMateProAppInner() {
               type="button"
               onClick={() => setActiveNav(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold transition-colors ${
+              className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-xs font-semibold transition-colors ${
                 active
                   ? "text-lime-700 dark:text-lime-400"
                   : "text-[var(--text-secondary)]"

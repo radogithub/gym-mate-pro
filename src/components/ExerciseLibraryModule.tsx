@@ -53,9 +53,9 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
         <div className="rounded-3xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-xl font-bold">Interactive Muscle Explorer</h2>
+              <h2 className="text-2xl font-bold">Muscles</h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Tap any muscle group on the front or rear body to filter targeted exercises.
+                Tap a muscle to see exercises.
               </p>
             </div>
             {selectedMuscle && (
@@ -140,23 +140,23 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
                 </div>
               )}
               <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold capitalize text-blue-500">
+                <span className="rounded-full bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold capitalize text-blue-500">
                   {ex.difficulty}
                 </span>
-                <span className="text-[11px] uppercase tracking-wider text-slate-400">
+                <span className="text-xs uppercase tracking-wider text-slate-400">
                   {ex.category}
                 </span>
               </div>
-              <h3 className="text-base font-bold">{ex.name}</h3>
+              <h3 className="text-lg font-bold">{ex.name}</h3>
               <p className="mt-1.5">
-                <span className="rounded-full bg-[var(--muscle-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--muscle-text)]">
+                <span className="rounded-full bg-[var(--muscle-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--muscle-text)]">
                   {ex.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")}
                 </span>
               </p>
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {ex.equipment.map((eq) => (
-                <span key={eq} className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span key={eq} className="rounded-md bg-slate-100 px-2 py-0.5 text-xs capitalize text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                   {EQUIPMENT_LABELS[eq] || eq.replace(/_/g, " ")}
                 </span>
               ))}
@@ -165,7 +165,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
         ))}
       </div>
 
-      <p className="text-center text-[11px] text-slate-400">
+      <p className="text-center text-xs text-slate-400">
         Exercise data by <a href="https://repdb.co" target="_blank" rel="nofollow noopener noreferrer" className="underline">RepDB (repdb.co)</a>
       </p>
 
@@ -204,12 +204,12 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
             {activeExercise.requiresSupervision && (
               <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-500">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
-                <span>Recommended: Learn with a qualified coach or spotter before loading heavy weight.</span>
+                <span>Learn form first. Load heavy later.</span>
               </div>
             )}
 
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <ExerciseAnimationPlayer exerciseId={activeExercise.id} motionType={activeExercise.motionType} name={activeExercise.name} primaryMusclesLabel={activeExercise.primaryMuscles.map((m) => MUSCLE_LABELS[m] || m).join(", ")} onPhase={(intensity, phaseLabel) => setMuscleSync({ intensity, phaseLabel })} />
                 <div className="rounded-2xl border border-slate-200 p-4 dark:border-slate-800">
                   <MuscleMapSVG
