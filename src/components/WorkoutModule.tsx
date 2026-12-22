@@ -13,6 +13,7 @@ import { storage } from "@/lib/storage";
 import { WorkoutExerciseItem } from "@/types";
 import { UserProfile, WorkoutSession } from "@/types";
 import { ExerciseAnimationPlayer } from "./ExerciseAnimationPlayer";
+import { CelebrationModal, RingBurst, haptic, useToast } from "./delight";
 import {
   CheckCircle2,
   Clock,
@@ -43,6 +44,9 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
   const [undoReplace, setUndoReplace] = useState<{ index: number; item: WorkoutExerciseItem } | null>(null);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const [justLogged, setJustLogged] = useState<{ exIndex: number; setIndex: number; key: number } | null>(null);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const toast = useToast();
 
   // Offer to resume an in-progress workout after tab switch / reload.
   useEffect(() => {
@@ -106,6 +110,29 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
 
     if (targetLog.completed) {
       setRestSec(ex.restSeconds);
+      haptic(14);
+      setJustLogged({ exIndex, setIndex, key: Date.now() });
+      window.setTimeout(() => setJustLogged(null), 950);
+      // Personal record the moment it happens, not just at the end.
+      if (targetLog.weightKg > 0) {
+        const prevMax = Math.max(
+          0,
+          ...history.flatMap((h) =>
+            h.exercises
+              .filter((e) => e.exerciseId === ex.exerciseId)
+              .flatMap((e) => e.logs.filter((l) => l.completed).map((l) => l.weightKg))
+          )
+        );
+        if (prevMax > 0 && targetLog.weightKg > prevMax) {
+          const exName = EXERCISES.find((e) => e.id === ex.exerciseId)?.name ?? "Exercise";
+          toast({
+            title: `New personal record: ${exName}`,
+            description: `${targetLog.weightKg} kg — heavier than your previous best of ${prevMax} kg.`,
+            icon: "trophy",
+          });
+          haptic([16, 40, 16]);
+        }
+      }
     }
   };
 
@@ -254,6 +281,7 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
     storage.clearInProgressWorkout();
     onSaveWorkout(completedSession);
     setSummarySession(completedSession);
+    setShowCelebration(true);
     setActiveSession(null);
     setIsRunning(false);
   };
@@ -267,6 +295,25 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
   if (summarySession) {
     return (
       <div className="space-y-6">
+        {showCelebration && (
+          <CelebrationModal
+            title="Workout complete!"
+            subtitle={`${summarySession.name} — proof you showed up today.`}
+            stats={[
+              { label: "Sets", value: summarySession.totalSets },
+              { label: "Volume", value: Math.round(summarySession.totalVolumeKg), suffix: "kg" },
+              {
+                label: "Duration",
+                value: summarySession.durationSeconds,
+                format: (n) => formatTime(Math.round(n)),
+              },
+            ]}
+            prs={summarySession.prsAchieved}
+            streakDays={profile.streakDays}
+            primaryLabel="See summary"
+            onClose={() => setShowCelebration(false)}
+          />
+        )}
         <div className="rounded-3xl border border-lime-500/30 bg-gradient-to-br from-blue-600/15 to-lime-500/15 p-6">
           <div className="flex items-center gap-3">
             <Trophy className="h-8 w-8 text-lime-400" />
@@ -337,6 +384,28 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                 </span>
               )}
             </div>
+            {(() => {
+              const allLogs = activeSession.exercises.filter((i) => !i.skipped).flatMap((i) => i.logs);
+              const done = allLogs.filter((l) => l.completed).length;
+              const pct = allLogs.length ? Math.round((done / allLogs.length) * 100) : 0;
+              return (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <div
+                    className="h-1.5 w-40 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+                    role="progressbar"
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label="Sets completed in this workout"
+                  >
+                    <div className="gmp-progress-fill h-full rounded-full bg-lime-400" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="tabular-nums text-[11px] font-semibold text-slate-400">
+                    {done}/{allLogs.length} sets
+                  </span>
+                </div>
+              );
+            })()}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -543,16 +612,32 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
                           className="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center dark:border-slate-700 dark:bg-slate-900"
                         />
                       </div>
-                      <div className="col-span-2 flex justify-end">
+                      <div className="relative col-span-2 flex justify-end">
+                        {justLogged && justLogged.exIndex === exIndex && justLogged.setIndex === setIndex && (
+                          <>
+                            <span
+                              key={justLogged.key}
+                              aria-hidden="true"
+                              className="gmp-float-up pointer-events-none absolute -top-2 right-0 z-10 whitespace-nowrap rounded-full bg-lime-400 px-2 py-0.5 text-[11px] font-extrabold text-slate-950 shadow"
+                            >
+                              +1 set
+                            </span>
+                            <RingBurst />
+                          </>
+                        )}
                         <button
                           type="button"
                           onClick={() => toggleSetComplete(exIndex, setIndex)}
-                          className={`rounded-lg p-1.5 transition ${
+                          className={`relative rounded-lg p-1.5 ${
                             log.completed ? "bg-lime-500 text-slate-950" : "bg-slate-200 dark:bg-slate-700"
                           }`}
-                          aria-label="Complete set"
+                          aria-label={log.completed ? "Mark set not done" : "Complete set"}
+                          aria-pressed={log.completed}
                         >
-                          <CheckCircle2 className="h-4 w-4" />
+                          <CheckCircle2
+                            key={log.completed ? `done-${justLogged?.key ?? 0}` : "todo"}
+                            className={`h-4 w-4 ${log.completed ? "gmp-pop" : ""}`}
+                          />
                         </button>
                       </div>
                     </div>
@@ -647,10 +732,11 @@ export function WorkoutModule({ profile, history, onSaveWorkout }: WorkoutModule
         <div key={group.category} className="space-y-3">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">{group.category}</h3>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {group.programs.map((prog) => (
+            {group.programs.map((prog, progIndex) => (
               <div
                 key={prog.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-500/50 dark:border-slate-800 dark:bg-slate-900"
+                className="gmp-stagger flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-blue-500/50 dark:border-slate-800 dark:bg-slate-900"
+                style={{ animationDelay: `${progIndex * 60}ms` }}
               >
                 <div>
                   <div className="mb-2 flex items-center justify-between text-[11px] font-semibold">

@@ -19,6 +19,7 @@ import { ExerciseLibraryModule } from "@/components/ExerciseLibraryModule";
 import { NutritionModule } from "@/components/NutritionModule";
 import { ChallengesModule, ProgressModule } from "@/components/ProgressAndSocialModule";
 import { GymBuddyModule, ProfileModule } from "@/components/GymBuddyAndProfileModule";
+import { CountUp, ToastProvider, haptic, oncePerDay, useToast } from "@/components/delight";
 import {
   Activity,
   ArrowRight,
@@ -101,6 +102,15 @@ function BrandLockup({ size = "md" }: { size?: "md" | "lg" }) {
 }
 
 export default function GymMateProApp() {
+  return (
+    <ToastProvider>
+      <GymMateProAppInner />
+    </ToastProvider>
+  );
+}
+
+function GymMateProAppInner() {
+  const toast = useToast();
   const [hydrated, setHydrated] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [theme, setTheme] = useState<ThemeMode>("dark");
@@ -163,6 +173,25 @@ export default function GymMateProApp() {
       };
       setProfile(updatedProfile);
       await storage.saveProfile(updatedProfile);
+
+      const milestones = [3, 7, 14, 21, 30, 50, 75, 100];
+      if (
+        updatedProfile.streakDays !== profile.streakDays &&
+        milestones.includes(updatedProfile.streakDays) &&
+        oncePerDay(`streak-${updatedProfile.streakDays}`)
+      ) {
+        toast({
+          title: `${updatedProfile.streakDays}-day streak!`,
+          description: "Consistency is the whole game — and you are playing it.",
+          icon: "flame",
+        });
+      } else if (updatedProfile.level > profile.level) {
+        toast({
+          title: `Level ${updatedProfile.level} reached!`,
+          description: `${updatedProfile.xp} XP earned. Keep stacking good days.`,
+          icon: "trophy",
+        });
+      }
     }
 
     const updatedChallenges = challenges.map((c) => {
@@ -195,6 +224,14 @@ export default function GymMateProApp() {
     const next = waterMl + ml;
     setWaterMl(next);
     await storage.saveWaterMl(today, next);
+    haptic(10);
+    if (waterMl < 2000 && next >= 2000 && oncePerDay("water-goal")) {
+      toast({
+        title: "Hydration goal reached!",
+        description: "2.0L done today. Recovery will thank you.",
+        icon: "water",
+      });
+    }
   };
 
   const handleAddProgress = async (entry: ProgressEntry) => {
@@ -313,7 +350,7 @@ export default function GymMateProApp() {
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                <Icon key={active ? "active" : "idle"} className={`h-4 w-4 shrink-0 ${active ? "gmp-pop" : ""}`} />
                 {item.label}
               </button>
             );
@@ -355,7 +392,7 @@ export default function GymMateProApp() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-5xl p-4 lg:p-8">
+        <div key={activeNav} className="gmp-tab-enter mx-auto max-w-5xl p-4 lg:p-8">
           {activeNav === "home" && (
             <div className="space-y-4">
               <div>
@@ -368,7 +405,7 @@ export default function GymMateProApp() {
               </div>
 
               {/* 1. Today's workout — the main job of the day, first. */}
-              <section className="gmp-card p-5 sm:p-6" aria-label="Today's workout">
+              <section className="gmp-card gmp-stagger p-5 sm:p-6" aria-label="Today's workout">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
                     <p className="gmp-eyebrow">Today&apos;s workout</p>
@@ -404,12 +441,12 @@ export default function GymMateProApp() {
 
               {/* 2. Nutrition and daily score. */}
               <div className="grid gap-4 md:grid-cols-2">
-                <section className="gmp-card p-5 sm:p-6" aria-label="Today's nutrition">
+                <section className="gmp-card gmp-stagger p-5 sm:p-6" style={{ animationDelay: "70ms" }} aria-label="Today's nutrition">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="gmp-eyebrow">Food today</p>
                       <p className="tabular-nums mt-1.5 text-2xl font-extrabold tracking-tight">
-                        {Math.round(todayCalories).toLocaleString("en-IN")}
+                        <CountUp value={todayCalories} />
                         <span className="text-sm font-semibold text-[var(--text-secondary)]">
                           {" "}
                           / {calorieTarget.toLocaleString("en-IN")} kcal
@@ -434,7 +471,7 @@ export default function GymMateProApp() {
                     aria-label="Calories eaten against today's target"
                   >
                     <div
-                      className="h-full rounded-full bg-lime-400 transition-all duration-500"
+                      className="gmp-progress-fill h-full rounded-full bg-lime-400"
                       style={{
                         width: `${Math.min(100, Math.round((todayCalories / calorieTarget) * 100))}%`,
                       }}
@@ -469,10 +506,12 @@ export default function GymMateProApp() {
                   </div>
                 </section>
 
-                <section className="gmp-card p-5 sm:p-6" aria-label="Daily fitness score">
+                <section className="gmp-card gmp-stagger p-5 sm:p-6" style={{ animationDelay: "140ms" }} aria-label="Daily fitness score">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
                   <p className="gmp-eyebrow">Daily fitness score</p>
                   <p className="tabular-nums mt-1.5 text-4xl font-extrabold tracking-tight">
-                    {fitnessScore}
+                    <CountUp value={fitnessScore} />
                     <span className="text-base font-semibold text-[var(--text-secondary)]">
                       {" "}
                       / 100
@@ -482,6 +521,22 @@ export default function GymMateProApp() {
                     Points for what you actually do today — workout, protein, streak and water.
                     Nothing is given for free.
                   </p>
+                    </div>
+                    <svg viewBox="0 0 72 72" className="h-[72px] w-[72px] shrink-0" role="img" aria-label={`Daily fitness score ${fitnessScore} of 100`}>
+                      <circle cx="36" cy="36" r="30" fill="none" stroke="var(--bg-elevated)" strokeWidth="7" />
+                      <circle
+                        cx="36" cy="36" r="30" fill="none"
+                        stroke="#B8F135" strokeWidth="7" strokeLinecap="round"
+                        strokeDasharray={2 * Math.PI * 30}
+                        strokeDashoffset={2 * Math.PI * 30 * (1 - fitnessScore / 100)}
+                        transform="rotate(-90 36 36)"
+                        className="gmp-ring-fill"
+                      />
+                      <text x="36" y="41" textAnchor="middle" className="fill-current text-lg font-extrabold">
+                        {fitnessScore}
+                      </text>
+                    </svg>
+                  </div>
 
                   <button
                     type="button"
@@ -603,14 +658,20 @@ export default function GymMateProApp() {
               type="button"
               onClick={() => setActiveNav(item.id)}
               aria-current={active ? "page" : undefined}
-              className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold transition-colors ${
+              className={`relative flex min-h-[44px] flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1 text-[11px] font-semibold transition-colors ${
                 active
-                  ? "bg-lime-400/15 text-lime-700 dark:text-lime-400"
+                  ? "text-lime-700 dark:text-lime-400"
                   : "text-[var(--text-secondary)]"
               }`}
             >
-              <Icon className="h-5 w-5" />
-              <span className="whitespace-nowrap">{item.label}</span>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-2 top-0.5 h-7 rounded-full bg-lime-400/15 transition-all duration-300 ${
+                  active ? "scale-100 opacity-100" : "scale-75 opacity-0"
+                }`}
+              />
+              <Icon key={active ? "active" : "idle"} className={`relative h-5 w-5 ${active ? "gmp-pop" : ""}`} />
+              <span className="relative whitespace-nowrap">{item.label}</span>
             </button>
           );
         })}
