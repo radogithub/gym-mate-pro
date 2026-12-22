@@ -6,6 +6,7 @@ import { EQUIPMENT_LABELS, EXERCISES, MUSCLE_LABELS } from "@/data/exercises";
 import { Exercise, MuscleGroup } from "@/types";
 import { MuscleMapSVG } from "./MuscleMapSVG";
 import { ExerciseAnimationPlayer } from "./ExerciseAnimationPlayer";
+import { useScrollLock } from "./delight";
 import { getExerciseMedia } from "@/data/exerciseMedia";
 import { AlertTriangle, Check, Search, X } from "lucide-react";
 
@@ -27,13 +28,9 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
       if (e.key === "Escape") setActiveExercise(null);
     };
     window.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [activeExercise]);
+  useScrollLock(!!activeExercise);
 
   const filtered = useMemo(() => {
     return EXERCISES.filter((ex) => {
@@ -184,7 +181,7 @@ export function ExerciseLibraryModule({ initialMode = "library" }: ExerciseLibra
             onClick={() => setActiveExercise(null)}
           >
             <div
-              className="gmp-modal-card max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+              className="gmp-modal-card max-h-[92dvh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="mb-4 flex items-start justify-between gap-4">

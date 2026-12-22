@@ -301,6 +301,26 @@ export function ConfettiBurst({ pieces = 90 }: { pieces?: number }) {
 /* Celebration modal (workout complete / big milestones)               */
 /* ------------------------------------------------------------------ */
 
+
+/**
+ * Lock page scroll while a modal is open (html + body — iOS Safari
+ * ignores body-only locks) and always restore on close/unmount.
+ */
+export function useScrollLock(active: boolean) {
+  useEffect(() => {
+    if (!active) return;
+    const html = document.documentElement;
+    const prevHtml = html.style.overflow;
+    const prevBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      document.body.style.overflow = prevBody;
+    };
+  }, [active]);
+}
+
 export interface CelebrationStat {
   label: string;
   value: number;
@@ -325,6 +345,7 @@ export function CelebrationModal({
   primaryLabel?: string;
   onClose: () => void;
 }) {
+  useScrollLock(true);
   useEffect(() => {
     haptic([18, 40, 18]);
     const onKey = (e: KeyboardEvent) => {
@@ -348,7 +369,7 @@ export function CelebrationModal({
       onClick={onClose}
     >
       <div
-        className="gmp-modal-card relative w-full max-w-md overflow-hidden rounded-3xl border border-lime-400/30 bg-[var(--bg-card)] p-6 text-center shadow-2xl"
+        className="gmp-modal-card relative max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-3xl border border-lime-400/30 bg-[var(--bg-card)] p-6 text-center shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <ConfettiBurst />
