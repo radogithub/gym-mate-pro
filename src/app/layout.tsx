@@ -45,7 +45,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-IN" className="dark" suppressHydrationWarning>
+    <html lang="en-IN" className="dark" data-accent="volt" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                var accent = window.localStorage.getItem('gym-mate-pro:accent-theme');
+                if (['volt','coral','teal','violet','grey','coffee','sand'].indexOf(accent) >= 0) {
+                  document.documentElement.dataset.accent = accent;
+                }
+              } catch (e) {}
+            `,
+          }}
+        />
+      </head>
       <body className="min-h-screen antialiased">
         {children}
         <script

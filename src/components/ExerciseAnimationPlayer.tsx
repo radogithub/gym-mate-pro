@@ -157,7 +157,7 @@ export function ExerciseAnimationPlayer({
         </div>
         <p className="text-sm font-bold">{name}</p>
         {primaryMusclesLabel && (
-          <span className="rounded-full bg-red-500/15 px-3 py-1 text-[11px] font-semibold text-red-400">
+          <span className="rounded-full bg-[var(--muscle-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--muscle-text)]">
             {primaryMusclesLabel}
           </span>
         )}

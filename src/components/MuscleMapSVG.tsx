@@ -17,13 +17,12 @@ interface MuscleMapSVGProps {
   exerciseName?: string;
 }
 
-const CORAL = "#FF5A3C";
-const AMBER = "#FFB03A";
+const CORAL = "var(--muscle-primary)";
+const AMBER = "var(--muscle-secondary)";
 const BASE = "#93A5B4";
 
 /**
- * Modern front/back muscle-impact view. Primary muscles glow coral and
- * secondary amber, intensifying in sync with the exercise animation phase
+ * Modern front/back muscle-impact view. Primary and secondary muscles use theme-aware highlight colours, intensifying in sync with the exercise animation phase
  * above it (shared intensity), so the two read as one unit.
  * Replaces the old blue/lime blocky mannequin.
  */
@@ -115,7 +114,12 @@ export function MuscleMapSVG({
     </g>
   );
 
-  const chips = (muscles: MuscleGroup[], colour: string, label: string) =>
+  const chips = (
+    muscles: MuscleGroup[],
+    colour: string,
+    softColour: string,
+    label: string
+  ) =>
     muscles.length > 0 && (
       <div className="flex flex-wrap items-center gap-1.5">
         <span className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: colour }}>
@@ -125,7 +129,7 @@ export function MuscleMapSVG({
           <span
             key={m}
             className="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
-            style={{ backgroundColor: `${colour}26`, color: colour, opacity: 0.65 + 0.35 * level, transition: "opacity 120ms linear" }}
+            style={{ backgroundColor: softColour, color: colour, opacity: 0.65 + 0.35 * level, transition: "opacity 120ms linear" }}
           >
             {MUSCLE_LABELS[m] || m}
           </span>
@@ -140,7 +144,7 @@ export function MuscleMapSVG({
           Muscles working{exerciseName ? <span className="font-semibold opacity-70"> · {exerciseName}</span> : null}
         </p>
         {phaseLabel && (
-          <span className="rounded-full bg-[#FF5A3C]/15 px-2.5 py-0.5 text-[11px] font-bold text-[#FF8A70]">
+          <span className="rounded-full bg-[var(--muscle-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--muscle-text)]">
             {phaseLabel}
           </span>
         )}
@@ -160,8 +164,8 @@ export function MuscleMapSVG({
       </div>
 
       <div className="mt-3 flex w-full flex-col gap-2">
-        {chips(primaryMuscles, "#FF8A70", "Primary")}
-        {chips(secondaryMuscles, "#FFB03A", "Secondary")}
+        {chips(primaryMuscles, "var(--muscle-text)", "var(--muscle-soft)", "Primary")}
+        {chips(secondaryMuscles, "var(--muscle-secondary-text)", "var(--muscle-secondary-soft)", "Secondary")}
         {selectedMuscle && primaryMuscles.length === 0 && (
           <p className="text-center text-xs font-semibold">
             Selected: {MUSCLE_LABELS[selectedMuscle] || selectedMuscle}

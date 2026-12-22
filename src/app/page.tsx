@@ -526,7 +526,7 @@ function GymMateProAppInner() {
                       <circle cx="36" cy="36" r="30" fill="none" stroke="var(--bg-elevated)" strokeWidth="7" />
                       <circle
                         cx="36" cy="36" r="30" fill="none"
-                        stroke="#B8F135" strokeWidth="7" strokeLinecap="round"
+                        stroke="var(--accent)" strokeWidth="7" strokeLinecap="round"
                         strokeDasharray={2 * Math.PI * 30}
                         strokeDashoffset={2 * Math.PI * 30 * (1 - fitnessScore / 100)}
                         transform="rotate(-90 36 36)"
