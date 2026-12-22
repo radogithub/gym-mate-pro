@@ -22,6 +22,22 @@ export const EXERCISE_MEDIA: Record<string, ExerciseMedia> = {
   "barbell-squat": { start: EXERCISE_MEDIA_DATA["squat-start"], peak: EXERCISE_MEDIA_DATA["squat-peak"] },
   "romanian-deadlift": { start: EXERCISE_MEDIA_DATA["rdl-start"], peak: EXERCISE_MEDIA_DATA["rdl-peak"] },
   plank: { start: EXERCISE_MEDIA_DATA["plank-main"] },
+  "dumbbell-bench-press": { start: EXERCISE_MEDIA_DATA["db-bench-press-start"], peak: EXERCISE_MEDIA_DATA["db-bench-press-peak"] },
+  "incline-dumbbell-press": { start: EXERCISE_MEDIA_DATA["incline-db-press-start"], peak: EXERCISE_MEDIA_DATA["incline-db-press-peak"] },
+  "cable-chest-fly": { start: EXERCISE_MEDIA_DATA["cable-fly-start"], peak: EXERCISE_MEDIA_DATA["cable-fly-peak"] },
+  "pull-up": { start: EXERCISE_MEDIA_DATA["pull-up-start"], peak: EXERCISE_MEDIA_DATA["pull-up-peak"] },
+  "dumbbell-row": { start: EXERCISE_MEDIA_DATA["single-arm-db-row-start"], peak: EXERCISE_MEDIA_DATA["single-arm-db-row-peak"] },
+  "barbell-row": { start: EXERCISE_MEDIA_DATA["barbell-row-start"], peak: EXERCISE_MEDIA_DATA["barbell-row-peak"] },
+  "lateral-raise": { start: EXERCISE_MEDIA_DATA["lateral-raise-start"], peak: EXERCISE_MEDIA_DATA["lateral-raise-peak"] },
+  "face-pull": { start: EXERCISE_MEDIA_DATA["face-pull-start"], peak: EXERCISE_MEDIA_DATA["face-pull-peak"] },
+  "bodyweight-squat": { start: EXERCISE_MEDIA_DATA["bodyweight-squat-start"], peak: EXERCISE_MEDIA_DATA["bodyweight-squat-peak"] },
+  "goblet-squat": { start: EXERCISE_MEDIA_DATA["db-goblet-squat-start"], peak: EXERCISE_MEDIA_DATA["db-goblet-squat-peak"] },
+  "lunges": { start: EXERCISE_MEDIA_DATA["walking-lunge-start"], peak: EXERCISE_MEDIA_DATA["walking-lunge-peak"] },
+  "glute-bridge": { start: EXERCISE_MEDIA_DATA["glute-bridge-start"], peak: EXERCISE_MEDIA_DATA["glute-bridge-peak"] },
+  "calf-raise": { start: EXERCISE_MEDIA_DATA["standing-calf-raise-start"], peak: EXERCISE_MEDIA_DATA["standing-calf-raise-peak"] },
+  "russian-twist": { start: EXERCISE_MEDIA_DATA["russian-twist-start"], peak: EXERCISE_MEDIA_DATA["russian-twist-peak"] },
+  "jumping-jacks": { start: EXERCISE_MEDIA_DATA["jumping-jacks-start"], peak: EXERCISE_MEDIA_DATA["jumping-jacks-peak"] },
+  "worlds-greatest-stretch": { start: EXERCISE_MEDIA_DATA["worlds-greatest-stretch-start"], peak: EXERCISE_MEDIA_DATA["worlds-greatest-stretch-peak"] },
 };
 
 export function getExerciseMedia(exerciseId: string): ExerciseMedia | null {
